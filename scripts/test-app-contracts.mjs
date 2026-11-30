@@ -113,8 +113,8 @@ try {
 
   assert.match(en.branchSameAgeHint, /does not mean[^.]*simultaneously/i);
   assert.match(ru.branchSameAgeHint, /не означает[^.]*одновременно/i);
-  assert.equal(en.densityMap, "Subclade formation times");
-  assert.equal(ru.densityMap, "Время формирования субкладов");
+  assert.equal(en.densityMap, "Subclade formation estimates");
+  assert.equal(ru.densityMap, "Оценки формирования субкладов");
   for (const [count, expected] of [[1, "образец"], [2, "образца"], [5, "образцов"], [21, "образец"], [22, "образца"], [25, "образцов"]]) {
     assert.equal(pluralLabel("ru", count, ru.sample, ru.samplesFew, ru.samples), expected);
   }

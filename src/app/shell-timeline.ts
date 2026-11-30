@@ -16,7 +16,7 @@ export function renderTimeline(t: (key: TextKey) => string): string {
             <span class="density-unit-control"><label for="density-unit" data-i18n="densityUnit">${t("densityUnit")}</label><select id="density-unit" data-density-unit><option value="subclades" data-i18n="densityUnitSubclades">${t("densityUnitSubclades")}</option><option value="parents" data-i18n="densityUnitParents">${t("densityUnitParents")}</option></select>${renderAnnotation("density-unit", t)}</span>
             <span class="density-measure-control"><span class="density-measure-switch" role="group" aria-label="${t("densityMeasureLabel")}" data-i18n-aria-label="densityMeasureLabel"><button type="button" data-density-measure="count" aria-pressed="true" data-i18n="densityMeasureCount">${t("densityMeasureCount")}</button><button type="button" data-density-measure="per1000" aria-pressed="false" data-i18n="densityMeasureRate">${t("densityMeasureRate")}</button></span>${renderAnnotation("density-measure", t)}</span>
             <span class="density-legend-context"><i aria-hidden="true"></i><span class="legend-full" data-i18n="densityContextLegend">${t("densityContextLegend")}</span><span class="legend-compact" data-i18n="densityGroupsCompact">${t("densityGroupsCompact")}</span>${renderAnnotation("density-groups", t)}</span>
-            <span class="density-legend-current"><i aria-hidden="true"></i><span class="legend-full" data-i18n="densityResultLegend">${t("densityResultLegend")}</span><span class="legend-compact" data-i18n="densityResultsCompact">${t("densityResultsCompact")}</span>${renderAnnotation("density-results", t)}</span>
+            <span class="density-legend-current"><i aria-hidden="true"></i><span data-i18n="densityResultLegend">${t("densityResultLegend")}</span><i class="density-outside-key" aria-hidden="true"></i><span data-i18n="densityOutsideWindow">${t("densityOutsideWindow")}</span>${renderAnnotation("density-results", t)}</span>
 
           </div>
           <span id="target-ybp" class="visually-hidden">${t("targetYbp")}: ${defaultTargetYbp} ${t("ybp")}</span>
@@ -51,6 +51,15 @@ export function renderTimeline(t: (key: TextKey) => string): string {
             </div>
             <div class="timeline-reading-footer"><span class="annotated-label"><span class="density-height-caption" data-i18n="densityHeightShort">${t("densityHeightShort")}</span>${renderAnnotation("density-counts", t)}</span><span data-i18n="densityClickHint">${t("densityClickHint")}</span>${renderPeriodGuide(t)}</div>
             <div id="target-density-summary" class="time-axis-density-summary" data-i18n="densityAwaitingResults">${t("densityAwaitingResults")}</div>
+            <details id="density-interval-details" class="density-interval-details" hidden>
+              <summary><span data-i18n="densityIntervalTitle">${t("densityIntervalTitle")}</span><span id="density-interval-range"></span><span id="density-interval-count" aria-live="polite"></span></summary>
+              <div class="density-interval-body">
+                <label class="density-interval-picker" for="density-interval-picker"><span data-i18n="densityChooseInterval">${t("densityChooseInterval")}</span><select id="density-interval-picker"></select></label>
+                <p id="density-interval-empty" data-i18n="densityIntervalEmpty" hidden>${t("densityIntervalEmpty")}</p>
+                <ul id="density-estimates" class="density-estimates"></ul>
+                <button type="button" class="density-date-action" id="density-interval-more" hidden></button>
+              </div>
+            </details>
           </div>
         </div>
       </section>

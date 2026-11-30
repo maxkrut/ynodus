@@ -185,8 +185,10 @@ its selected-country total and the mandatory countries for the tooltip. In the e
 search window, density member IDs equal the union of all Formed event members in
 full results, in both directions, before table-only macrogroup filtering/pagination.
 Table rows can group connected events. A chart interval can have different bounds
-from the query window, so an entire bar need not equal the current table. Outlines
-mark result members in their bins. No per-bin or per-window country exclusion.
+from the query window. Fill distinguishes matches from outside-window estimates
+within each macrogroup using the selected chart unit. Outlines mark intervals
+with Formed matches. The results heading reports the full window's subclade
+count alongside the branch count. No per-bin or per-window country exclusion.
 
 Density keys include index provenance, sample scope, countries and presence.
 Common keys also include minimum and, above zero, the actual interval boundaries.
@@ -225,7 +227,12 @@ closest supported named ancestor without crossing null roots or guessing.
 
 One outline covers current Formed intervals. Clicking a nonempty bar, Enter or
 Space selects its stated source estimate and updates target, slider, URL and
-results; composition remains in help/accessible description. Neighbor buttons
+results. The interval disclosure gives the count within the search window and
+the full interval count in the selected chart unit. It provides the complete
+list of subclades with window status and explicit estimate-date actions. Matches
+come first and each status is ordered by date. Selecting an interval to inspect
+is local. Choosing a date applies
+the usual time query with its existing filters and window. Neighbor buttons
 search earlier/later source dates with real Formed matches under the same scope,
 presence, minimum and window, retaining the same dataset-based mandatory countries. Skip empty
 candidates, omit unavailable directions and never relax minimum. Use a bounded
@@ -242,6 +249,10 @@ horizontal callouts with leader lines, preserving calendar widths. Reflow after
 font loading, locale and width changes. Interval composition appears after one
 second of pointer hover, closes on bar activation or pointer exit from the bar
 and tooltip, and remains accessible through keyboard focus.
+The interval disclosure is also available by touch and keyboard below the chart.
+It reveals long lists in batches and suspends match status and date actions
+during a pending search. An empty window with qualifying dates elsewhere
+uses a distinct message from a selection with no qualifying dated branches.
 Do not replace results with redundant large sample/row/result metric tiles.
 At 390 px, result heading/summary precedes secondary timeline context. Supported
 widths have no document-level horizontal overflow or overlapping controls; focus
@@ -363,3 +374,4 @@ Verify applicable clauses, not merely the presence of matching text.
 | 43 | Terminal scoped details reuse the compact profile header/matrix; scope, returns and standalone workspace remain independent. |
 | 44 | Persistent duration-normalized density with valid labels, fills and interpretation. |
 | 45 | Strict zero minimum, including missing countries, neighbors and 0 → 1 → 0 cache isolation. |
+| 46 | Per-window counts and partial chart fills use the chosen unit. The complete interval list is inspectable without changing the query. Any listed date can be selected explicitly. |

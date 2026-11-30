@@ -67,6 +67,16 @@ export function bindTimeControls(bindings: AppEventBindings): void {
   elements.targetDensity.addEventListener("click", (event) => {
     jumpToDensityBucket(event.target);
   });
+  const intervalDetails = elements.targetDensity.closest(".timeline-zone")?.querySelector("#density-interval-details");
+  intervalDetails?.addEventListener("click", event => {
+    const button = (event.target as Element).closest<HTMLButtonElement>("button[data-density-date]");
+    if (!button || elements.targetDensity.inert) return;
+    const ybp = Number(button.dataset.densityDate);
+    if (!Number.isSafeInteger(ybp) || ybp < 0 || ybp > MAX_QUERY_YBP) return;
+    intervalDetails.querySelector("summary")?.focus({ preventScroll: true });
+    bindings.setTargetFromYbp(ybp);
+    queueAnalysis();
+  });
   elements.presenceToggle.addEventListener("click", event => {
     const requested = (event.target as HTMLElement).closest<HTMLElement>("[data-presence]")?.dataset.presence;
     const next = requested === "all" || requested === "any" ? requested : state.presenceMode === "any" ? "all" : "any";

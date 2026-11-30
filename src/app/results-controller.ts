@@ -5,6 +5,7 @@ import {
   type ResultTableRenderContext,
 } from "../results/table-renderer";
 import type { ResultRow, SliceMode } from "../shared/types";
+import { formedMemberDates } from "../shared/result-identity";
 import type { AppState } from "./state";
 import { setText } from "./dom";
 import type { TextKey } from "./i18n";
@@ -133,6 +134,13 @@ export function createResultsController(options: ResultsControllerOptions) {
     );
     const queryLabel = `${t("target")}: ${formatCalendar(query.targetYbp)} · ±${formatNumber(query.maxDeltaYbp)} ${t("queryDeltaYears")}`;
     setText("result-query", queryLabel);
+    const members = document.getElementById("result-subclades-in-window");
+    if (members) {
+      members.hidden = state.analysisBusy || !state.committedQuery;
+      if (!members.hidden) {
+        setText(members.id, t("formedSubcladesInWindow").replace("{count}", formatNumber(formedMemberDates(state.results).size)));
+      }
+    }
     setText("query-result-count", `${t("foundBranches")}: ${resultCountLabel(formedRows.length, state.results.length)}`);
     setText("query-result-date", queryLabel);
     const summary = document.getElementById("query-result-summary");
@@ -319,8 +327,9 @@ export function createResultsController(options: ResultsControllerOptions) {
   }
 
   function formedNoResultMessageKey(): TextKey {
-    if (state.presenceMode === "all") return "emptyNoAll";
-    return "emptyDeltaWindow";
+    const neighbors = state.neighborSuggestions;
+    if (neighbors?.older != null || neighbors?.younger != null) return "emptyDeltaWindow";
+    return state.presenceMode === "all" ? "emptyNoAll" : "densityNoDatedSubclades";
   }
 
   return {

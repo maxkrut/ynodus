@@ -42,7 +42,6 @@ export const en = {
   "densityBucketRange": "Range",
   "densityBucketTotal": "Number of subclades",
   "densityBucketMacroGroups": "Macro groups",
-  "densityBucketMatches": "Included subclades",
   "periodPaleolithic": "Paleolithic",
   "periodMesolithic": "Mesolithic",
   "periodNeolithic": "Neolithic",

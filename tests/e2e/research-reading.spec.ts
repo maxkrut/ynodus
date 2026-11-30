@@ -8,7 +8,8 @@ const ready=async(page:Page)=>{
 };
 const bars=(page:Page)=>page.locator('#target-density button').evaluateAll(nodes=>nodes.map(node=>({
   count:(node as HTMLElement).dataset.densityCount,value:(node as HTMLElement).dataset.densityValue,
-  fills:node.querySelector('.density-macro-stack')?.innerHTML,
+  fills:Array.from(node.querySelectorAll<HTMLElement>('.density-macro-stack i'), segment =>
+    [segment.style.flexGrow, segment.style.getPropertyValue('--density-group-color')]),
 })));
 
 test('macrogroup and country changes reconcile the selected inspector',async({page})=>{

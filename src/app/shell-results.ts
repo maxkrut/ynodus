@@ -27,7 +27,7 @@ export function renderResultsWorkspace(t: (key: TextKey) => string): string {
             <button id="export-csv" type="button" disabled data-tooltip="${t("tooltipExportCsv")}" data-i18n-tooltip="tooltipExportCsv" title="${t("downloadCsv")}" aria-label="${t("downloadCsv")}">${downloadIconSvg()} <span data-i18n="downloadCsv">${t("downloadCsv")}</span></button>
           </div>
         </div>
-        <p class="result-reading-line" data-i18n="analysisScopeNote">${t("analysisScopeNote")}</p>
+        <p class="result-reading-line"><strong id="result-subclades-in-window" hidden></strong> <span data-i18n="analysisScopeNote">${t("analysisScopeNote")}</span></p>
         <div class="table-wrap">
           <table aria-label="${t("formedResults")}" data-i18n-aria-label="formedResults" data-result-mode="formed">
             <thead><tr id="result-head">

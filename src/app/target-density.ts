@@ -1,7 +1,9 @@
 import { escapeHtml } from "../shared/html";
+import { formedMemberDates } from "../shared/result-identity";
 import { DEFAULT_SLIDER_MAX_YBP } from "./constants";
-import { renderDensityBucketGrid } from "./density-bucket-view";
-import { densityIntervals, densityIntervalIndex, type DensityInterval } from "./density-intervals";
+import { renderDensityBucketGrid, updateDensityBucketHighlights, type DensityBucketSummary } from "./density-bucket-view";
+import { renderDensityIntervalDetails } from "./density-interval-details";
+import { densityIntervals, densityIntervalIndex } from "./density-intervals";
 import { parseInteger } from "./format";
 import { densityParentGroups } from "./density-parent-groups";
 import type { TargetControlContext, TargetControlElements } from "./target-controls";
@@ -13,6 +15,7 @@ import {
 
 const densityScopeIds = new WeakMap<object, number>();
 const pendingDensityFocus = new WeakMap<HTMLElement, number>();
+const densityBuckets = new WeakMap<HTMLElement, DensityBucketSummary[]>();
 let nextDensityScopeId = 1;
 
 
@@ -23,6 +26,7 @@ export function renderAxisDensity(
 ): void {
   const axis = elements.targetSlider.closest<HTMLElement>(".time-axis");
   const timelineZone = axis?.closest<HTMLElement>(".timeline-zone");
+  const details = timelineZone?.querySelector<HTMLDetailsElement>("#density-interval-details");
   const rows = context.densityRows;
   const pending = context.densityStatus === "pending";
   const normalized = context.densityMeasure === "per1000";
@@ -70,6 +74,8 @@ export function renderAxisDensity(
     delete elements.targetDensity.dataset.densityResultRanges;
     delete elements.targetDensity.dataset.densityGridKey;
     elements.targetDensitySummary.textContent = "";
+    densityBuckets.delete(elements.targetDensity);
+    renderDensityIntervalDetails(details);
     return;
   }
 
@@ -82,6 +88,8 @@ export function renderAxisDensity(
     elements.targetDensitySummary.textContent = context.t(context.densityStatus === "ready"
       ? "densityNoDatedSubclades" : context.densityStatus === "error" ? "densityUnavailable"
         : context.densityStatus === "no-selection" ? "emptySelectCountry" : "densityAwaitingResults");
+    densityBuckets.delete(elements.targetDensity);
+    renderDensityIntervalDetails(details);
     return;
   }
 
@@ -92,11 +100,7 @@ export function renderAxisDensity(
   const visibleRows = rows.filter((row) => row.node.formed <= visibleMaxYbp);
   const visibleIds = new Set(visibleRows.map(row => row.node.id));
   const currentResultNodes = !pending && context.sliceMode === "formed"
-    ? new Map(context.resultRows.flatMap((row) =>
-        row.formedEvents?.flatMap((event) =>
-          event.formedMembers.map((member) => [member.node.id, member.node.formed] as const))
-        ?? row.formedMembers?.map((member) => [member.node.id, member.node.formed] as const)
-        ?? [[row.node.id, row.node.formed] as const]).filter(([id]) => visibleIds.has(id)))
+    ? new Map([...formedMemberDates(context.resultRows)].filter(([id]) => visibleIds.has(id)))
     : new Map<string, number>();
   const currentResultIds = new Set(currentResultNodes.keys());
   elements.targetDensity.style.gridTemplateColumns = intervals.map(item => `minmax(0, ${item.end - item.start}fr)`).join(" ");
@@ -107,7 +111,8 @@ export function renderAxisDensity(
   );
   const gridKey = densityGridKey(rows, visibleMaxYbp, sliderMax, scale,
     `${intervals.map(bin => `${bin.start}:${bin.end}`).join(",")}|${context.densityMeasure ?? "count"}|${context.densityUnit ?? "subclades"}`, context.locale);
-  if (elements.targetDensity.dataset.densityGridKey !== gridKey) {
+  let buckets = densityBuckets.get(elements.targetDensity);
+  if (!buckets || elements.targetDensity.dataset.densityGridKey !== gridKey) {
     const active = document.activeElement instanceof HTMLElement && elements.targetDensity.contains(document.activeElement)
       ? document.activeElement.closest<HTMLElement>("button[data-target-ybp]") : null;
     const focusedAge = active ? Number(active.dataset.targetYbp) : null;
@@ -118,19 +123,23 @@ export function renderAxisDensity(
       intervals,
     );
     elements.targetDensity.innerHTML = bucketGrid.html;
+    buckets = bucketGrid.buckets;
+    densityBuckets.set(elements.targetDensity, buckets);
     delete elements.targetDensity.dataset.densityResultRanges;
     elements.targetDensity.dataset.densityGridKey = gridKey;
     if (focusedAge !== null) elements.targetDensity.querySelector<HTMLButtonElement>(
       `button[data-density-index="${densityIntervalIndex(focusedAge, intervals)}"]`,
     )?.focus({ preventScroll: true });
   } else {
-    updateDensityResultHighlights(
+    updateDensityBucketHighlights(
       elements.targetDensity,
+      buckets,
       currentResultNodes,
       intervals,
       context,
     );
   }
+  renderDensityIntervalDetails(details, { buckets, intervals, currentResultIds, context, target: ybp });
   renderDensityResultRanges(elements.targetDensity);
   const pendingFocusAge = pendingDensityFocus.get(elements.targetDensity);
   if (!pending && pendingFocusAge !== undefined) {
@@ -192,38 +201,6 @@ function densityGridKey(
     densityScopeIds.set(rows, scopeId);
   }
   return `${scopeId}|${visibleMaxYbp}|${sliderMax}|${scale.fullRange}|${scale.maxFormedYbp}|${gridSignature}|${locale}`;
-}
-
-function updateDensityResultHighlights(
-  root: HTMLElement,
-  currentResultNodes: ReadonlyMap<string, number>,
-  intervals: DensityInterval[],
-  context: TargetControlContext,
-): void {
-  const counts = new Map<number, number>();
-  for (const formed of currentResultNodes.values()) {
-    const index = densityIntervalIndex(formed, intervals);
-    counts.set(index, (counts.get(index) ?? 0) + 1);
-  }
-  const prefix = `${context.t("densityCurrentResults")}:`;
-  for (const cell of root.querySelectorAll<HTMLElement>("[data-density-index]")) {
-    const index = Number(cell.dataset.densityIndex);
-    const count = counts.get(index) ?? 0;
-    cell.classList.toggle("has-current-results", count > 0);
-    if (!(cell instanceof HTMLButtonElement)) continue;
-    const baseTitle = (cell.dataset.tooltip ?? "")
-      .split("\n").filter((line) => !line.startsWith(prefix)).join("\n");
-    const titleLines = baseTitle.split("\n");
-    if (count > 0) titleLines.splice(5, 0, `${prefix} ${context.formatNumber(count)}`);
-    const nextTitle = titleLines.join("\n");
-    cell.dataset.tooltip = nextTitle;
-    const baseLabel = (cell.getAttribute("aria-label") ?? "")
-      .split("; ").filter((part) => !part.startsWith(prefix)).join("; ");
-    cell.setAttribute(
-      "aria-label",
-      count > 0 ? `${baseLabel}; ${prefix} ${context.formatNumber(count)}` : baseLabel,
-    );
-  }
 }
 
 export function updateHitWindow(

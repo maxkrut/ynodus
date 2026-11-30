@@ -42,7 +42,8 @@ test('Maghreb keeps shared dataset requirements across linear/log dates and char
   const bars = () => page.locator('#target-density button').evaluateAll(nodes => nodes.map(node => ({
     bin: (node as HTMLElement).dataset.densityIndex,
     count: (node as HTMLElement).dataset.densityCount,
-    fills: node.querySelector('.density-macro-stack')?.innerHTML,
+    fills: Array.from(node.querySelectorAll<HTMLElement>('.density-macro-stack i'), segment =>
+      [segment.style.flexGrow, segment.style.getPropertyValue('--density-group-color')]),
     countries: (node as HTMLElement).dataset.tooltip?.split('\n').find(line => line.startsWith('Обязательные страны поиска:')),
   })));
   await ready();

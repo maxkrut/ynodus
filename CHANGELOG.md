@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.0 - 2026-11-30
+
+- Distinguish estimates inside and outside the search window within each
+  timeline column. Compare the count in the window with the full interval
+  and see the subclade count alongside grouped branch results.
+- Open the complete composition of a timeline interval, see matching estimates
+  first, and start a search at an individual estimate.
+- Explain when a time window is empty and offer the nearest dates under the
+  current conditions. Show a distinct message when the selection has no
+  qualifying dated branches.
+
 ## 1.2.1 - 2026-10-26
 
 - Use whole-dataset country totals for the selected sample type (all, ancient or modern) when applying the Common branches threshold. Date, window and chart bins no longer change required countries.

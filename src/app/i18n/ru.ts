@@ -43,7 +43,6 @@ export const ru = {
   "densityBucketRange": "Диапазон",
   "densityBucketTotal": "Субкладов",
   "densityBucketMacroGroups": "Макрогруппы",
-  "densityBucketMatches": "Что входит",
   "periodPaleolithic": "Палеолит",
   "periodMesolithic": "Мезолит",
   "periodNeolithic": "Неолит",

@@ -9,6 +9,7 @@ for (const direction of ["older","younger"] as const) test(`nearest ${direction}
   await page.goto("/?lang=ru&countries=PNG,AUS&presence=all&target=500&window=0&min=5");
   const buttons=page.locator("[data-suggest-ybp]");
   await expect(buttons).toHaveCount(2);
+  await expect(page.locator("#result-body")).toContainText("В окне поиска нет подходящих оценок формирования.");
   await expect(page.locator("#result-body")).toContainText("Ближайшие даты с результатами при текущих условиях");
   const date=direction==="older"?600:400;
   await expect(page.locator(`[data-suggest-ybp="${date}"]`)).toContainText("Показать результаты");
@@ -30,6 +31,7 @@ test("no dates meeting the minimum means no misleading suggestion",async({page})
   await page.route("**/data/hras-index.json",route=>route.fulfill({json:data}));
   await page.goto("/?lang=ru&countries=PNG,AUS&presence=all&target=500&window=0&min=99");
   await expect(page.locator("#country-minimum-reset-note")).toBeVisible();
+  await expect(page.locator("#result-body")).toContainText("При текущем отборе стран и образцов нет подходящих ветвей");
   await expect(page.locator("[data-suggest-ybp]")).toHaveCount(0);
   await expect(page).toHaveURL(/presence=all/);
 });
