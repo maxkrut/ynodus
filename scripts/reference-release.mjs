@@ -1,3 +1,5 @@
+import { fetchSource } from "./source-fetch.mjs";
+
 // A date is a release date only when the pinned commit explicitly names this version.
 function parseReferenceRelease(commit, version, url) {
   const prefix = `Added YTree version ${version} (`;
@@ -12,7 +14,7 @@ function parseReferenceRelease(commit, version, url) {
 export async function fetchReferenceRelease(referenceRoot, version) {
   const sha = referenceRoot.split("/").filter(Boolean).at(-1);
   const url = "https://api.github.com/repos/YFullTeam/YTree/commits/" + sha;
-  const response = await fetch(url, { headers: { "User-Agent": "yNodus" }, signal: AbortSignal.timeout(30000) });
+  const response = await fetchSource(url, { headers: { "User-Agent": "yNodus" }, signal: AbortSignal.timeout(30000) });
   if (!response.ok) throw new Error("Cannot verify reference release date: HTTP " + response.status);
   return parseReferenceRelease(await response.json(), version, url);
 }

@@ -1,6 +1,7 @@
 import { appendFile, readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { assessHrasManifest } from "./build-hras-index.mjs";
+import { fetchSource } from "./source-fetch.mjs";
 
 const DATA_ROOT = "https://hras.yseq.net/data/";
 const MANIFEST_URL = `${DATA_ROOT}manifest`;
@@ -119,7 +120,7 @@ async function readLocalIndex() {
 }
 
 async function fetchText(url) {
-  const response = await fetch(url, { headers: REQUEST_HEADERS });
+  const response = await fetchSource(url, { headers: REQUEST_HEADERS });
   if (!response.ok) {
     throw new Error(`Could not fetch ${url}: ${response.status} ${response.statusText}`);
   }

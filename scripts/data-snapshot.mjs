@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
+import { fetchSource } from "./source-fetch.mjs";
 
 const HEADERS = { "User-Agent": "yNodus/1.3.2", Accept: "text/plain,*/*" };
 
@@ -25,7 +26,7 @@ export function createSourceSnapshot({ fetchImpl = fetch, timeoutMs = 60_000, ma
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
-      const response = await fetchImpl(url, { headers: HEADERS, signal: controller.signal });
+      const response = await fetchSource(url, { headers: HEADERS, signal: controller.signal }, fetchImpl);
       if (!response.ok) {
         await response.body?.cancel();
         throw new Error(`Could not fetch ${url}: HTTP ${response.status}`);
