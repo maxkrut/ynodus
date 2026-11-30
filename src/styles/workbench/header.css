@@ -1,7 +1,7 @@
 /* Header, source ledger and research navigation. Keep component rules here. */
 .app-header { zoom: calc(1 / var(--content-scale)); }
 .title-block { align-self: center; }
-.app-header { display: grid; grid-template-columns: 210px minmax(0, 1fr) auto; align-items: start; gap: 24px; padding: 18px 24px 12px; border-bottom: 1px solid var(--line); }.title-block { min-width: 0; padding-top: 3px; }.brand-head { display: flex; gap: 9px; align-items: center; }.brand-logo-text { font-family: "Geologica Wordmark", sans-serif; font-size: 29px; font-weight: 600; line-height: 1.1; letter-spacing: -.065em; }.brand-logo-initial { color: var(--accent); }.version-pill { color: var(--muted); font-size: 10px; align-self: flex-start; padding-top: 4px; }.title-block h1 { margin-top: 7px; max-width: 24ch; font-size: 12px; line-height: 1.4; font-weight: 400; letter-spacing: 0; color: var(--muted); }.header-utilities { display: flex; align-self: center; align-items: center; gap: 6px; }.app-header .header-utilities { margin: 0; }.header-language { display: flex; align-items: center; gap: 6px; color: var(--muted); }.header-language svg { color: #2563eb; }.header-language select { font-size: 12px; width: 96px; border-color: transparent; padding-inline: 2px; }.header-provenance, .provenance-strip, .provenance-rail { min-width: 0; }.provenance-ledger { display: grid; gap: 2px; }.provenance-row { display: grid; grid-template-columns: 85px 118px 75px 94px minmax(0, 1fr); align-items: center; gap: 10px; min-height: 23px; font-size: 11px; }.provenance-entity { font-weight: 650; color: var(--text); text-decoration: none; display: inline-flex; align-items: center; min-height: 24px; }.provenance-role, .provenance-date { color: var(--muted); }.provenance-version { font-weight: 600; font-variant-numeric: tabular-nums; }.provenance-date { min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }.provenance-links { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 11px; }.provenance-links a { white-space: nowrap; display: inline-flex; align-items: center; min-width: 24px; min-height: 24px; }.provenance-notes { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 5px; font-size: 10px; color: var(--muted); }.provenance-sample-coverage { flex-basis: 100%; }.research-entrypoints { display: flex; gap: 24px; padding: 0 24px; border-bottom: 1px solid var(--line); }.research-entrypoints button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 14px 0 12px; background: transparent; font-weight: 600; color: var(--muted); }.research-entrypoints button[aria-current="page"] { color: var(--accent-dark); border-bottom-color: var(--accent); }@media (max-width: 1250px) {
+.app-header { display: grid; grid-template-columns: 210px minmax(0, 1fr) auto; align-items: start; gap: 24px; padding: 6px 24px 4px; border-bottom: 1px solid var(--line); }.title-block { min-width: 0; padding-top: 3px; }.brand-head { display: flex; gap: 9px; align-items: center; }.brand-logo-text { font-family: "Geologica Wordmark", sans-serif; font-size: 29px; font-weight: 600; line-height: 1.1; letter-spacing: -.065em; }.brand-logo-initial { color: var(--accent); }.version-pill { color: var(--muted); font-size: 10px; align-self: flex-start; padding-top: 4px; }.title-block h1 { margin-top: 7px; max-width: 24ch; font-size: 12px; line-height: 1.4; font-weight: 400; letter-spacing: 0; color: var(--muted); }.header-utilities { display: flex; align-self: center; align-items: center; gap: 6px; }.app-header .header-utilities { margin: 0; }.header-language { display: flex; align-items: center; gap: 6px; color: var(--muted); }.header-language svg { color: #2563eb; }.header-language select { font-size: 12px; width: 96px; border-color: transparent; padding-inline: 2px; }.header-provenance, .provenance-strip, .provenance-rail { min-width: 0; }.provenance-ledger { display: grid; gap: 0; }.provenance-row { display: grid; grid-template-columns: 85px 118px 75px 94px minmax(0, 1fr); align-items: center; gap: 10px; min-height: 0; line-height: 1.2; padding-block: 0; font-size: 11px; }.provenance-entity { font-weight: 650; color: var(--text); text-decoration: none; display: inline-flex; align-items: center; min-height: 0; line-height: 1.2; }.provenance-role, .provenance-date { color: var(--muted); }.provenance-version { font-weight: 600; font-variant-numeric: tabular-nums; }.provenance-date { min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }.provenance-links { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 11px; }.provenance-links a { white-space: nowrap; display: inline-flex; align-items: center; min-width: 24px; min-height: 0; line-height: 1.2; }.provenance-notes { display: flex; flex-wrap: wrap; gap: 1px 12px; margin-top: 2px; font-size: 10px; line-height: 1.25; color: var(--muted); }.provenance-sample-coverage { flex-basis: 100%; }.research-entrypoints { display: flex; gap: 24px; padding: 0 24px; border-bottom: 1px solid var(--line); }.research-entrypoints button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 14px 0 12px; background: transparent; font-weight: 600; color: var(--muted); }.research-entrypoints button[aria-current="page"] { color: var(--accent-dark); border-bottom-color: var(--accent); }@media (max-width: 1250px) {
   .app-header { grid-template-columns: 165px minmax(0, 1fr) auto; gap: 16px; }
   .provenance-row { grid-template-columns: 80px 74px 90px minmax(0, 1fr); gap: 8px; }
   .provenance-role { grid-column: 1; grid-row: 2; font-size: 10px; }
@@ -13,7 +13,7 @@
   .app-header {
     grid-template-columns: 190px minmax(0, 1fr) auto;
     gap: 18px;
-    padding: 6px 20px 4px;
+    padding: 4px 20px 2px;
   }
   .title-block { padding-top: 0; }
   .brand-logo-text { font-size: 27px; }
@@ -22,10 +22,10 @@
   .provenance-row {
     grid-template-columns: 82px 160px 92px 110px;
     gap: 8px;
-    min-height: 20px;
+    min-height: 0;
     font-size: 11px;
   }
-  .provenance-entity, .provenance-links a { min-height: 20px; }
+  .provenance-entity, .provenance-links a { min-height: 0; }
   .provenance-links { gap: 1px 9px; }
   .provenance-notes { gap: 1px 10px; margin-top: 2px; font-size: 9px; line-height: 1.25; }
   .header-language select { min-height: 32px; }
@@ -61,7 +61,8 @@
 .provenance-row {
   grid-template-columns: 82px 160px 92px 110px;
   gap: 8px;
-  min-height: 24px;
+  min-height: 0;
+  line-height: 1.2;
   font-size: 11px;
 }
 .provenance-role { grid-column: auto; grid-row: auto; }
@@ -73,8 +74,8 @@
   grid-row: auto;
   gap: 8px;
 }
-.provenance-entity, .provenance-links a { min-height: 24px; }
-.provenance-notes { font-size: 11px; line-height: 1.4; }
+.provenance-entity, .provenance-links a { min-height: 0; line-height: 1.2; }
+.provenance-notes { font-size: 11px; line-height: 1.25; }
 .provenance-notes > span:last-child { flex-basis: auto; }
 @media (min-width: 1051px) {
   .provenance-rail { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; }
@@ -94,7 +95,7 @@
   .header-utilities { margin-top: 0; }
 }
 @media (min-width: 761px) and (max-width: 1050px) {
-  .app-header { grid-template-columns: 125px minmax(0, 1fr) auto; gap: 14px; padding: 14px 20px 10px; }
+  .app-header { grid-template-columns: 125px minmax(0, 1fr) auto; gap: 14px; padding: 6px 20px 4px; }
   .header-provenance { grid-column: 2; grid-row: 1; }
   .header-utilities { grid-column: 3; grid-row: 1; }
   .title-block h1 { font-size: 11px; line-height: 1.4; }
@@ -105,7 +106,7 @@
   .provenance-role { display: none; }
 }
 @media (max-width: 760px) {
-  .provenance-row { grid-template-columns: 82px minmax(0, 1fr) 100px; gap: 0 8px; padding-block: 2px; min-height: 0; }
+  .provenance-row { grid-template-columns: 82px minmax(0, 1fr) 100px; gap: 0 8px; padding-block: 1px; min-height: 0; }
   .provenance-entity { grid-column: 1; grid-row: 1; }
   .provenance-version { grid-column: 2; grid-row: 1; }
   .provenance-date { grid-column: 3; grid-row: 1; }
@@ -129,21 +130,21 @@
   .provenance-links { gap: 4px 6px; }
 }
 @media (max-width: 760px) {
-  .app-header { padding-block: 8px 6px; gap: 6px; }
+  .app-header { padding-block: 6px 4px; row-gap: 4px; }
 }
-.research-entrypoints { gap: 6px; padding: 8px 24px; background: var(--surface); }
-.research-entrypoints button { min-height: 40px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--accent-dark); font-weight: 600; }
+.research-entrypoints { gap: 6px; padding: 2px 24px; background: var(--surface); }
+.research-entrypoints button { min-height: 38px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--accent-dark); font-weight: 600; }
 .research-entrypoints button:hover { background: var(--tint); border-color: var(--accent); }
 .research-entrypoints button[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 @media (max-width: 760px), (pointer: coarse) {
-  .research-entrypoints { padding: 8px 14px; gap: 6px; }
+  .research-entrypoints { padding: 4px 14px; gap: 6px; }
   .research-entrypoints button { min-height: calc(45px / var(--content-scale)); padding: 6px; font-size: 11px; }
 }
 .provenance-role { white-space: nowrap; }
 @media (min-width: 761px) {
   .provenance-ledger { gap: 0; }
-  .provenance-row { min-height: 20px; line-height: 1.25; padding-block: 0; }
-  .provenance-entity, .provenance-links a { min-height: 20px; }
+  .provenance-row { min-height: 0; line-height: 1.2; padding-block: 0; }
+  .provenance-entity, .provenance-links a { min-height: 0; line-height: 1.2; }
 }
 .provenance-links { grid-template-columns: 52px 56px 100px 125px; justify-content: start; }
 .provenance-repository { gap: 4px; }
@@ -164,7 +165,7 @@
 .provenance-date time[datetime] { white-space: nowrap; }
 @media (min-width: 1051px) {
   .provenance-ledger { grid-template-columns: repeat(8, max-content); column-gap: 9.6px; }
-  .provenance-row { grid-column: 1 / -1; grid-template-columns: subgrid; min-height: 24px; }
+  .provenance-row { grid-column: 1 / -1; grid-template-columns: subgrid; min-height: 0; line-height: 1.2; }
   [data-provenance-entity="hras"] { grid-row: 1; }
   [data-provenance-entity="yfull"] { grid-row: 2; }
   [data-provenance-entity="app"] { grid-row: 3; }
@@ -178,7 +179,7 @@
 }
 @media (max-width: 1050px) {
   .provenance-ledger { grid-template-columns: max-content max-content minmax(0, 1fr); column-gap: 6px; }
-  .provenance-row { grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: 6px; }
+  .provenance-row { grid-column: 1 / -1; grid-template-columns: subgrid; gap: 0 6px; }
   .provenance-row > .provenance-date { grid-column: 3 / -1; }
   .provenance-date time[datetime] { min-width: 0; white-space: normal; }
   .provenance-date { gap: 3px; }
@@ -192,8 +193,15 @@
   .provenance-ledger { grid-template-columns: repeat(3, max-content) minmax(0, 1fr); }
   .provenance-repository { grid-column: auto; }
 }
-/* Keep source targets above 24 screen pixels at every header breakpoint. */
-.app-header .provenance-links a {
-  min-width: calc(25px / var(--desktop-density));
-  min-height: calc(25px / var(--desktop-density));
+/* Allow for subpixel rounding so scaled source links still reach 24px. */
+.app-header .provenance-rail a {
+  min-width: calc(24.1px / var(--desktop-density));
+  min-height: calc(24.1px / var(--desktop-density));
+}
+.app-header .provenance-rail a:focus-visible { outline-offset: -1px; }
+@media (max-width: 760px), (pointer: coarse) {
+  .app-header .provenance-rail a {
+    min-width: calc(25px / var(--desktop-density));
+    min-height: calc(25px / var(--desktop-density));
+  }
 }
