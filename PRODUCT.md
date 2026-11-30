@@ -208,7 +208,7 @@ only to the right bin, with the scale endpoint included in the final bin.
 
 Chart interval defaults to 300 linear years on every width. Whole-timeline grid is
 anchored at 10,000 BCE; date-centered grid centers the selected date in shared
-axis coordinates and moves the entire grid. **Use window for step** sets interval
+axis coordinates and moves the entire grid. **From window** sets interval
 to twice the window (±300 → 600); log bins need not coincide with the search window.
 Disabling sync restores manual step. Persist settings locally; interval changes may
 request chart-only aggregation but never reclassify tables/CSV. Explain zero synced window or an excessively fine
@@ -242,7 +242,7 @@ supported-date/evidence sweep, not a full query per candidate.
 
 Wide-screen filter groups form one compact row with subtle vertical separators;
 countries have the widest group. Keep date and window together during reflow and
-step sync below the interval. Full epoch names in EN/RU use thin bracket bands,
+step sync beside the interval field. Full epoch names in EN/RU use thin bracket bands,
 hatched transitions and self-hosted type. Keep every label horizontal and readable.
 Use up to two lines inside a band where it fits; otherwise use nonoverlapping
 horizontal callouts with leader lines, preserving calendar widths. Reflow after

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.1 - 2026-11-30
+
+- Align dates, subclades, sample counts and window status in the interval list.
+  Centre the date button and keep it next to the date on narrow screens.
+- Put the window switch next to the chart interval field. Tighten the source
+  header and research tabs to leave more room for the timeline and results.
+
 ## 1.3.0 - 2026-11-30
 
 - Distinguish estimates inside and outside the search window within each

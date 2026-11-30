@@ -57,7 +57,7 @@ export function renderTimeline(t: (key: TextKey) => string): string {
                 <label class="density-interval-picker" for="density-interval-picker"><span data-i18n="densityChooseInterval">${t("densityChooseInterval")}</span><select id="density-interval-picker"></select></label>
                 <p id="density-interval-empty" data-i18n="densityIntervalEmpty" hidden>${t("densityIntervalEmpty")}</p>
                 <ul id="density-estimates" class="density-estimates"></ul>
-                <button type="button" class="density-date-action" id="density-interval-more" hidden></button>
+                <button type="button" class="small-button density-date-action" id="density-interval-more" hidden></button>
               </div>
             </details>
           </div>

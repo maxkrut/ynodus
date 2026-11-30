@@ -18,10 +18,8 @@
 .legend-compact { display: none; }
 .density-settings { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .density-step-control { display: flex; align-items: center; gap: 5px; font-size: 12px; white-space: nowrap; }
-.density-step-control select { width: auto; min-height: 32px; padding: 4px 24px 4px 8px; font-size: 12px; }
+.density-step-control select { width: auto; min-height: 32px; padding: 4px 8px; font-size: 12px; }
 .density-step-control > input { width: 94px; min-height: 32px; padding: 4px 8px; font-size: 12px; }
-.density-sync-label { display: flex; align-items: center; gap: 7px; min-height: 32px; cursor: pointer; }
-.density-sync-label input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); }
 .density-settings-status { margin: 8px 0; color: var(--muted); font-size: 12px; }
 /* No grid gap: interval edges must use the exact same coordinates as the slider. */
 .time-axis-density { gap: 0; }
@@ -87,7 +85,7 @@
   .periods-annotation .period-guide-sources li { flex: 1 1 40%; }
   .context-annotation.density-annotation .popup-section ul { columns: 1; }
   .density-step-control { margin-left: 0; }
-  .density-step-control select, .density-step-control > input, .density-sync-label { min-height: calc(45px / var(--content-scale)); }
+  .density-step-control select, .density-step-control > input { min-height: calc(45px / var(--content-scale)); }
   .density-settings { gap: 6px 12px; }
   .timeline-density-legend { gap: 4px 12px; margin-left: 0; }
   .legend-full { display: none; }

@@ -29,7 +29,7 @@ for (const width of [340, 390, 768, 1101, 1280, 1440, 2560]) {
           overflow: document.documentElement.scrollWidth > innerWidth,
           labelsFit: [...document.querySelectorAll<HTMLElement>('[data-presence]')]
             .every(element => element.scrollWidth <= element.clientWidth + 1),
-          sync: box(document.querySelector('.density-sync-control')!),
+          sync: box(document.querySelector('.density-sync-label')!),
         };
       });
       await info.attach(`geometry-${locale}`, { body: JSON.stringify(geometry), contentType: 'application/json' });
@@ -42,7 +42,10 @@ for (const width of [340, 390, 768, 1101, 1280, 1440, 2560]) {
       }
       const heights = geometry.controls.map(control => control.height);
       expect(Math.max(...heights) - Math.min(...heights)).toBeLessThan(1);
-      expect(geometry.sync.top).toBeGreaterThanOrEqual(geometry.controls[4].bottom);
+      const step = geometry.controls.find(control => control.selector === '#density-step')!;
+      expect(geometry.sync.left).toBeGreaterThanOrEqual(step.right);
+      expect(geometry.sync.right).toBeLessThanOrEqual(step.block.right + 1);
+      expect(Math.abs(geometry.sync.y + geometry.sync.height / 2 - step.y - step.height / 2)).toBeLessThan(1);
       if (width >= 1280) {
         const tops = geometry.controls.map(control => control.top);
         expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(1);

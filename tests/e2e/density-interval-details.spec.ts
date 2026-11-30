@@ -69,6 +69,26 @@ for (const { locale, width } of [{ locale: "ru", width: 1440 }, { locale: "en", 
       await expect(composition.nth(2)).toHaveAttribute("data-density-subclade", "R-SYN-EDGE");
       await expect(composition.locator("[data-in-window='true']")).toHaveCount(3);
       await expect(composition.locator("[data-in-window='false']")).toHaveCount(47);
+      const parentGroup = details.locator(".density-estimate-group").filter({
+        has: page.locator("[data-density-subclade='R-SYN-PARENT']"),
+      });
+      const parentAction = parentGroup.locator("button[data-density-date='5100']");
+      const geometry = await parentGroup.evaluate(group => {
+        const date = group.querySelector(".density-estimate-date")!.getBoundingClientRect();
+        const member = group.querySelector(".density-estimate")!.getBoundingClientRect();
+        const action = group.querySelector("button")!.getBoundingClientRect();
+        const center = (rect: DOMRect) => rect.y + rect.height / 2;
+        return {
+          actionDrift: Math.abs(center(date) - center(action)),
+          memberDrift: Math.abs(center(date) - center(member)),
+          stackedMember: member.top >= date.bottom,
+        };
+      });
+      expect(geometry.actionDrift).toBeLessThan(1);
+      expect(Math.abs((await parentAction.boundingBox())!.height -
+        (await details.locator("#density-interval-more").boundingBox())!.height)).toBeLessThan(1);
+      if (width === 390) expect(geometry.stackedMember).toBe(true);
+      else expect(geometry.memberDrift).toBeLessThan(1);
       await details.locator("#density-interval-more").click();
       await expect(composition).toHaveCount(56);
       await expect(details.locator("#density-interval-more")).toBeHidden();

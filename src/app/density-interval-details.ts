@@ -117,13 +117,17 @@ function createIntervalDetails(root: HTMLDetailsElement) {
     const markup = [...groups].map(([date, entries]) => {
       const label = formatDensityCalendar(date, context);
       const jump = date === target ? "" :
-        `<button type="button" class="density-date-action" data-density-date="${date}" aria-label="${h(t("densitySearchAt").replace("{date}", label))}">${h(t("densityJumpToDate"))}</button>`;
+        `<button type="button" class="small-button density-date-action" data-density-date="${date}" aria-label="${h(t("densitySearchAt").replace("{date}", label))}">${h(t("densityJumpToDate"))}</button>`;
       const estimates = entries.map(row => {
         const match = currentResultIds.has(row.node.id);
         const unit = pluralLabel(context.locale, row.total, t("sample"), t("samplesFew"), t("samples"));
         return `<li class="density-estimate" data-density-subclade="${h(row.node.id)}"><strong>${h(row.node.id)}</strong><span>${h(`${formatNumber(row.total)} ${unit}`)}</span><span data-in-window="${match}">${h(t(match ? "densityInWindow" : "densityOutsideWindow"))}</span></li>`;
       }).join("");
-      return `<li class="density-estimate-group"><div class="density-estimate-heading"><strong>${h(label)}</strong>${jump}</div><ul>${estimates}</ul></li>`;
+      return `<li class="density-estimate-group">
+        <strong class="density-estimate-date">${h(label)}</strong>
+        <ul class="density-estimate-members">${estimates}</ul>
+        ${jump}
+      </li>`;
     }).join("");
     if (rowMarkup !== markup) list.innerHTML = rowMarkup = markup;
     noEstimates.hidden = rows.length > 0;

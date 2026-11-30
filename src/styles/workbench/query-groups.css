@@ -7,10 +7,9 @@
 .query-zone .density-settings { display: grid; grid-template-columns: minmax(110px,.75fr) minmax(150px,1fr); grid-template-rows: auto auto auto; gap: 5px 12px; padding: 0; border: 0; min-width: 0; align-items: start; }
 .query-zone .density-step-control { display: grid; grid-row: 1 / span 2; grid-template-rows: subgrid; min-width: 0; gap: 5px; white-space: normal; }
 .query-zone .density-step-control select { width: 100%; min-height: 38px; }
-.density-step-value { display: flex; align-items: center; gap: 5px; min-width: 0; }
-.density-step-value input { width: 84px; min-width: 0; min-height: 38px; padding: 4px 8px; font-size: 12px; }
-.query-zone .density-sync-control { display: flex; grid-column: 1 / -1; grid-row: 3; align-items: center; gap: 5px; font-size: 11px; }
-.query-zone .density-sync-label { min-height: 24px; }
+.density-step-value { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.density-step-value > input { flex: 1; min-width: calc(7ch + 10px); padding: 4px; font-size: 12px; }
+.query-zone .density-step-value .density-sync-label { gap: 5px; font-size: 11px; }
 .query-zone .query-inline-field, .query-zone .query-scope-row { grid-column: auto; grid-row: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; width: auto; gap: 5px; padding: 0; border: 0; align-items: start; }
 .query-zone .annotated-label { min-height: 28px; align-items: center; align-self: stretch; }
 .query-zone #query-evidence-label { align-items: center; }
@@ -63,8 +62,7 @@
   .query-zone #query-crossing-control { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
   .query-zone #include-crossing-description { grid-column: 1 / -1; }
   .query-zone .density-settings { padding-top: 10px; border-top: 1px solid var(--line); }
-  .query-zone .density-step-control select, .density-step-value input, .query-zone .density-sync-label { min-height: 44px; }
-  .query-zone .density-sync-control { font-size: 12px; }
+  .query-zone .density-step-control select, .density-step-value > input { min-height: 44px; }
   .query-zone .query-inline-field input, .query-zone .scope-picker, .query-zone .query-value-switch, .query-zone .query-binary-switch, .query-zone #target-year { min-height: 44px; }
   .query-zone .sample-scope-control select { min-height: 44px; }
   .query-zone .delta-stepper button { min-width: 44px; min-height: 44px; }

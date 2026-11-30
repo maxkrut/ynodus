@@ -7,9 +7,8 @@ type Subject = { title: TextKey; label: TextKey; copy: TextKey[]; details?: Text
 export const ANNOTATIONS = {
   periods: { title: "periodGuideCaveat", label: "periodGuideCaveat", copy: [] },
   "log-scale": { title: "compressedDates", label: "compressedDates", copy: ["logScaleExplanation"] },
-  "density-step": { title: "densityStepLabel", label: "densityStepLabel", copy: ["densityStepHint"] },
+  "density-step": { title: "densityStepLabel", label: "densityStepLabel", copy: ["densityStepHint", "densitySyncHint"] },
   "density-anchor": { title: "densityAnchorLabel", label: "densityAnchorLabel", copy: ["densityAnchorHint"] },
-  "density-sync": { title: "densitySyncLabel", label: "densitySyncLabel", copy: ["densitySyncHint"] },
   "density-measure": { title: "densityMeasureLabel", label: "densityMeasureLabel", copy: ["densityMeasureHint"] },
   "density-unit": { title: "densityUnit", label: "densityUnit", copy: ["densityParentHint"], source: { url: "https://www.yfull.com/faq/how-does-yfull-determine-formed-age-tmrca-and-ci/", label: "formedDefinitionSource" } },
   "sample-scope": { title: "sampleScopeLabel", label: "sampleScopeLabel", copy: ["sampleScopeHint"] },

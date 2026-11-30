@@ -48,8 +48,16 @@ export function renderQueryPanel(t: (key: TextKey) => string): string {
       </div>`;
   const density = `<div class="density-settings" role="group" aria-label="${t("densityMap")}" data-i18n-aria-label="densityMap">
       <div class="query-chart-step query-panel-block">
-        <div class="density-step-control"><div class="annotated-label"><label for="density-step" data-i18n="densityStepLabel">${t("densityStepLabel")}</label>${renderAnnotation("density-step", t)}</div><span class="density-step-value"><input id="density-step" type="number" min="1" max="1000000" step="1" value="300" inputmode="numeric" aria-describedby="density-settings-status" /><span data-i18n="densityStepUnit">${t("densityStepUnit")}</span></span></div>
-        <div class="density-sync-control"><label class="density-sync-label setting-switch"><input id="density-sync" type="checkbox" role="switch" /><span class="setting-switch-copy"><span data-i18n="densitySyncLabel">${t("densitySyncLabel")}</span>${renderSwitchState(t)}</span></label>${renderAnnotation("density-sync", t)}</div>
+        <div class="density-step-control">
+          <div class="annotated-label"><label for="density-step" data-i18n="densityStepLabel">${t("densityStepLabel")}</label>${renderAnnotation("density-step", t)}</div>
+          <div class="density-step-value">
+            <input id="density-step" type="number" min="1" max="1000000" step="1" value="300" inputmode="numeric" aria-describedby="density-settings-status" />
+            <label class="density-sync-label setting-switch">
+              <input id="density-sync" type="checkbox" role="switch" aria-label="${t("densitySyncLabel")}" data-i18n-aria-label="densitySyncLabel" />
+              <span class="setting-switch-copy" data-i18n="densitySyncShort">${t("densitySyncShort")}</span>
+            </label>
+          </div>
+        </div>
       </div>
       <div class="query-chart-grid query-panel-block">
         <div class="density-step-control"><div class="annotated-label"><label for="density-anchor" data-i18n="densityAnchorLabel">${t("densityAnchorLabel")}</label>${renderAnnotation("density-anchor", t)}</div><select id="density-anchor"><option value="axis" data-i18n="densityAnchorAxis">${t("densityAnchorAxis")}</option><option value="target" data-i18n="densityAnchorTarget">${t("densityAnchorTarget")}</option></select></div>
