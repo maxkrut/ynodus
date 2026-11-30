@@ -1,9 +1,9 @@
 /* Countries | samples | date/window | step + sync | grid | minimum | mode | Crossing. */
 .query-zone { --query-control-height: 38px; --query-label-height: 32px; }
 .query-zone .query-parameters {
-  display: grid; grid-template-columns: minmax(410px, 2.6fr) minmax(170px, .95fr)
-    minmax(400px, 2fr) minmax(190px, 1fr) minmax(170px, 1.15fr)
-    minmax(190px, 1.15fr) minmax(230px, 1.4fr) minmax(190px, 1.3fr);
+  display: grid; grid-template-columns: minmax(410px, 2.6fr) minmax(200px, .95fr)
+    minmax(400px, 2fr) minmax(175px, 1fr) minmax(170px, 1.15fr)
+    minmax(190px, 1.15fr) minmax(230px, 1.4fr) minmax(175px, 1.3fr);
   grid-template-rows: minmax(var(--query-label-height), auto) minmax(var(--query-control-height), max-content);
   gap: 5px 0; align-items: start; padding: 0;
 }
@@ -53,6 +53,7 @@
 .query-zone .delta-stepper :is(input, button) { height: 100%; min-height: 0; padding-block: 0; }
 .query-zone .mockup-target-date-control { flex-wrap: nowrap; }
 @media (min-width: 1280px) {
+  .query-zone :is(.sample-scope-control, .query-chart-step) { padding-inline: 10px; }
   .query-zone .query-chart-grid { padding-inline: 8px; }
 }
 @media(max-width:1279px) {

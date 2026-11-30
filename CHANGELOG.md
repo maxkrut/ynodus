@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.2 - 2026-11-30
+
+- Keep the full selected sample type readable in the compact filters, including
+  the ancient-only option at narrower desktop widths.
+
 ## 1.3.1 - 2026-11-30
 
 - Align dates, subclades, sample counts and window status in the interval list.

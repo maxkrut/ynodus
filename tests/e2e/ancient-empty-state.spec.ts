@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { compact } from '../../scripts/semantic-audit/fixtures.mjs';
 
-for (const width of [390, 1440]) for (const locale of ['ru', 'en']) {
+for (const width of [390, 1280, 1440]) for (const locale of ['ru', 'en']) {
   test(`ancient-only filter is explicit and clears correctly at ${width} ${locale}`, async ({ page }) => {
     const data = compact([-1, 0], [6000, 5000], [[1, 0, 10], [1, 1, 12]]);
     data.countryCodes = ['RUS', 'FRA', 'DEU']; data.ancientCounts = [2, 3];
