@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.3 - 2026-11-30
+
+- Keep the desktop filter controls aligned at the narrow desktop breakpoint
+  while leaving room for both the sample type and transition switch labels.
+
 ## 1.3.2 - 2026-11-30
 
 - Keep the full selected sample type readable in the compact filters, including

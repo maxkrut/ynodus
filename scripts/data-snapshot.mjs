@@ -3,7 +3,7 @@ import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { fetchSource } from "./source-fetch.mjs";
 
-const HEADERS = { "User-Agent": "yNodus/1.3.2", Accept: "text/plain,*/*" };
+const HEADERS = { "User-Agent": "yNodus/1.3.3", Accept: "text/plain,*/*" };
 
 // Hash only public input bytes. Never retain or log source sample identifiers.
 export function createSourceSnapshot({ fetchImpl = fetch, timeoutMs = 60_000, maxBytes = 64 * 1024 * 1024, expectedSnapshot = null } = {}) {
