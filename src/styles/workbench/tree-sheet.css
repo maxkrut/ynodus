@@ -52,6 +52,9 @@
 .branch-country-filter-drawer { position: relative; margin-left: auto; }
 .branch-country-filter-drawer > summary { min-height: 36px; display: flex; align-items: center; color: var(--accent-dark); }
 .branch-country-filter-drawer > .branch-country-sidebar { position: absolute; right: 0; top: calc(100% + 6px); z-index: 6; width: min(420px,84vw); max-height: 74vh; overflow: auto; border: 1px solid var(--line-strong); box-shadow: 0 6px 20px #20343c26; background: white; }
+@media (width > 760px) {
+  .profile-matrix.tree-sheet tbody :is(th,td) { padding-block: 3px; }
+}
 @media(max-width:760px) {
   .profile-matrix.tree-sheet { --tree-sheet-reduction: 220px; --tree-indent-step: 6px; }
   .tree-sheet :is(col.tree-age-width,td.tree-age-col,thead th:nth-child(2)) { display: none; }
