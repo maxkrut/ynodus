@@ -16,8 +16,9 @@ function sourceFixture({ changeManifest = false, changeManifestAt = 2, changeDat
   const counts = new Map();
   return {
     requests,
-    fetchImpl: async url => {
+    fetchImpl: async (url, options) => {
       requests.push(url);
+      assert.equal(options.redirect, "error", "source requests must reject redirects");
       const count = (counts.get(url) ?? 0) + 1;
       counts.set(url, count);
       if (url.includes("api.github.com")) {
@@ -96,6 +97,15 @@ const oversized = createSourceSnapshot({ maxBytes: 3, fetchImpl: async () => new
 await assert.rejects(oversized.read(dataUrl), /Source exceeds 3 bytes/);
 const unavailable = createSourceSnapshot({ fetchImpl: async () => new Response("SYN-private-body", { status: 503 }) });
 await assert.rejects(unavailable.read(dataUrl), error => /HTTP 503/.test(error.message) && !error.message.includes("private-body"));
+const redirectRequests = [];
+const redirected = createSourceSnapshot({ fetchImpl: async (url, options) => {
+  redirectRequests.push(url);
+  if (options.redirect === "error") throw new TypeError("Synthetic redirect rejected");
+  redirectRequests.push("http://127.0.0.1/internal");
+  return new Response("internal service response");
+} });
+await assert.rejects(redirected.read(dataUrl), /Synthetic redirect rejected/);
+assert.deepEqual(redirectRequests, [dataUrl], "a source redirect must not issue a request to its destination");
 const badCommit = createSourceSnapshot({ fetchImpl: async () => new Response('{"object":{"type":"commit","sha":"master"}}') });
 await assert.rejects(badCommit.pinReference("SyntheticOwner", "SyntheticTree"), /missing or invalid/);
 const slow = createSourceSnapshot({ timeoutMs: 10, fetchImpl: async (_url, { signal }) => new Promise((_resolve, reject) => {

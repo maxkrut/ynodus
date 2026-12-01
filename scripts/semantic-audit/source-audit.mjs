@@ -4,6 +4,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { inflateRawSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
+import { fetchSource } from "../source-fetch.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const dataBytes = await fs.readFile(path.join(root, "public/data/hras-index.json"));
@@ -14,7 +15,7 @@ const report = { checkedAt: new Date().toISOString(), dataSha256: sha(dataBytes)
     duplicateRecordIds: 0, duplicateIdDifferentAssignment: 0, acceptedMissingLocalClade: 0 },
   versions: { hras: data.treeVersion, reference: data.treeOfficialVersion } };
 async function fetchBytes(url) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(25000) });
+  const response = await fetchSource(url, { signal: AbortSignal.timeout(25000) });
   if (!response.ok) throw new Error(`Source HTTP ${response.status}: ${url}`);
   const bytes = Buffer.from(await response.arrayBuffer());
   if (bytes.length > 50000000) throw new Error("Audit source exceeds size bound");
