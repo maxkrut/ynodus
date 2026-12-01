@@ -81,7 +81,7 @@
   .density-interval-details summary::before { content: "▸"; margin-inline-end: 5px; }
   .density-interval-details[open] summary::before { content: "▾"; }
   #density-interval-count { display: block; margin-inline-start: 0; }
-  .density-date-action, .density-interval-picker select { min-height: calc(44px / var(--content-scale) / var(--desktop-density)); }
+  .density-date-action, .density-interval-picker select { min-height: calc(44px / var(--content-scale)); }
 }
 @media (forced-colors: active) {
   .timeline-zone { --density-context-paint: repeating-linear-gradient(135deg, CanvasText 0 1px, Canvas 1px 4px); }

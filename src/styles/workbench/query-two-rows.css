@@ -1,5 +1,5 @@
 /* Countries | samples | date/window | step + sync | grid | minimum | mode | Crossing. */
-.query-zone { --query-control-height: 38px; --query-label-height: 32px; }
+.query-zone { container: query-panel / inline-size; --query-control-height: 38px; --query-label-height: 32px; }
 .query-zone .query-parameters {
   display: grid; grid-template-columns: minmax(410px, 2.6fr) minmax(190px, .95fr)
     minmax(400px, 2fr) minmax(170px, 1fr) minmax(170px, 1.15fr)
@@ -52,12 +52,13 @@
 .query-zone .delta-stepper { align-items: stretch; }
 .query-zone .delta-stepper :is(input, button) { height: 100%; min-height: 0; padding-block: 0; }
 .query-zone .mockup-target-date-control { flex-wrap: nowrap; }
-@media (min-width: 1280px) {
+/* The single row needs the combined minimum width of its eight columns. */
+@container query-panel (min-width: 1950px) {
   .query-zone .sample-scope-control { padding-inline: 5px; }
   .query-zone .query-chart-step { padding-inline: 7px; }
   .query-zone .query-chart-grid { padding-inline: 8px; }
 }
-@media(max-width:1279px) {
+@container query-panel (width < 1950px) {
   .query-zone .query-parameters { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: none; row-gap: 14px; }
   .query-zone .query-time-group { grid-template-columns: minmax(170px, 1.25fr) minmax(140px, 1fr); }
   .query-zone .query-panel-block { grid-row: auto; grid-column: span 1; grid-template-rows: var(--query-label-height) minmax(var(--query-control-height), max-content); }

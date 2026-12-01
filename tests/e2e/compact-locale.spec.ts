@@ -95,7 +95,7 @@ for (const width of [390, 1440]) {
     await page.route('**/data/hras-index.json', route => route.fulfill({ json: layoutFixture() }));
     await page.goto(layoutQuery);
     await expect(page.locator('#export-csv')).toBeEnabled();
-    expect(await page.locator('html').evaluate(el => Number(getComputedStyle(el).zoom))).toBe(width >= 1280 ? .64 : .8);
+    expect(await page.locator('html').evaluate(el => Number(getComputedStyle(el).zoom))).toBe(.8);
     for (const row of await page.locator('.provenance-row').all()) {
       const license = await row.locator('.provenance-links > a').nth(2).boundingBox();
       const github = await row.locator('.provenance-repository').boundingBox();

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { layoutFixture } from '../fixtures/layout.mjs';
 
-for (const width of [340, 390, 768, 1101, 1280, 1440, 2560]) {
+for (const width of [340, 390, 768, 1101, 1280, 1440, 1620, 2560]) {
   test(`reference query blocks stay aligned and readable at ${width}`, async ({ page }, info) => {
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -46,8 +46,8 @@ for (const width of [340, 390, 768, 1101, 1280, 1440, 2560]) {
       expect(geometry.sync.left).toBeGreaterThanOrEqual(step.right);
       expect(geometry.sync.right).toBeLessThanOrEqual(step.block.right + 1);
       expect(Math.abs(geometry.sync.y + geometry.sync.height / 2 - step.y - step.height / 2)).toBeLessThan(1);
-      if (width >= 1280) {
-        const tops = geometry.controls.map(control => control.top);
+      const tops = geometry.controls.map(control => control.top);
+      if (width >= 1620) {
         expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(1);
         for (let i = 1; i < geometry.blocks.length; i++) {
           expect(geometry.blocks[i].x).toBeGreaterThanOrEqual(geometry.blocks[i - 1].right - 1);
@@ -57,6 +57,12 @@ for (const width of [340, 390, 768, 1101, 1280, 1440, 2560]) {
         expect(countryShare).toBeGreaterThan(.19); expect(countryShare).toBeLessThan(.28);
         expect(geometry.blocks[0].width, JSON.stringify(geometry.blocks.map(block => block.width)))
           .toBeGreaterThan(geometry.blocks[2].width);
+      } else if (width > 760) {
+        const firstRow = tops.slice(0, 4);
+        const secondRow = tops.slice(4);
+        expect(Math.max(...firstRow) - Math.min(...firstRow)).toBeLessThan(1);
+        expect(Math.max(...secondRow) - Math.min(...secondRow)).toBeLessThan(1);
+        expect(Math.min(...secondRow)).toBeGreaterThan(Math.max(...firstRow) + 1);
       }
       await page.mouse.move(0, 0);
       await page.locator('#locale-switcher').blur();

@@ -6,7 +6,7 @@ test("source facts, query controls and result actions keep readable axes", async
   await page.route("**/data/hras-index.json", route => route.fulfill({ json: layoutFixture() }));
   await page.goto(layoutQuery);
   await expect(page.locator('#result-body tr[data-result-role="formed"]')).toHaveCount(15);
-  for (const width of [320, 390, 760, 761, 1050, 1280, 1440, 1920]) {
+  for (const width of [320, 390, 760, 761, 1050, 1280, 1440, 1620, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     for (const locale of ["ru", "en",]) {
       await page.locator("#locale-switcher").selectOption(locale);
@@ -41,7 +41,7 @@ test("source facts, query controls and result actions keep readable axes", async
       });
       const label = `${width}px ${locale}`;
       expect(geometry.overflow, label).toBeLessThanOrEqual(0);
-      expect(Number(geometry.zoom), label).toBeCloseTo(width >= 1280 ? .64 : .8, 2);
+      expect(Number(geometry.zoom), label).toBeCloseTo(.8, 2);
       expect(geometry.sourceDrift, label).toBeLessThanOrEqual(1);
       expect(geometry.controlOverflow, label).toBe(false);
       expect(geometry.rowFont, label).toBeGreaterThanOrEqual(12);
@@ -52,7 +52,7 @@ test("source facts, query controls and result actions keep readable axes", async
         expect(geometry.counterTop, label).toBeGreaterThanOrEqual(geometry.headingTop - 1);
         expect(geometry.counterTop, label).toBeLessThan(geometry.headingBottom);
       }
-      if (width >= 1280) expect(geometry.controlDrift, label).toBeLessThanOrEqual(1);
+      if (width >= 1620) expect(geometry.controlDrift, label).toBeLessThanOrEqual(1);
       if (width <= 760) expect(geometry.actionDrift, label).toBeLessThanOrEqual(1);
       if (width === 390) expect(geometry.headerHeight, label).toBeLessThan(340);
       if (width >= 761 && width <= 1050) {

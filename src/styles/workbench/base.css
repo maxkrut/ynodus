@@ -5,8 +5,7 @@
 }
 :root {
   --content-scale: .8;
-  --desktop-density: 1;
-  zoom: calc(var(--content-scale) * var(--desktop-density));
+  zoom: var(--content-scale);
   color-scheme: light;
   --app-font: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
   --text: #202e35; --muted: #596b73; --accent: #087f86; --accent-dark: #08666d;
@@ -17,10 +16,6 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; }
-/* Keep the existing desktop density and make content another 20% smaller. */
-@media screen and (min-width: 1280px) {
-  :root { --desktop-density: .8; }
-}
 #app { width: 100%; max-width: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button, input, select { border: 1px solid var(--line-strong); border-radius: 5px; }

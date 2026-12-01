@@ -240,9 +240,10 @@ supported-date/evidence sweep, not a full query per candidate.
 
 ## 5. Interface, navigation and export
 
-Wide-screen filter groups form one compact row with subtle vertical separators;
-countries have the widest group. Keep date and window together during reflow and
-step sync beside the interval field. Full epoch names in EN/RU use thin bracket bands,
+Keep the interface scale consistent as the viewport gets wider. Filter groups
+form one compact row when their minimum widths fit, with subtle vertical separators
+and the widest group for countries. Keep date and window together during reflow
+and step sync beside the interval field. Full epoch names in EN/RU use thin bracket bands,
 hatched transitions and self-hosted type. Keep every label horizontal and readable.
 Use up to two lines inside a band where it fits; otherwise use nonoverlapping
 horizontal callouts with leader lines, preserving calendar widths. Reflow after

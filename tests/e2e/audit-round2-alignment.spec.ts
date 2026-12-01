@@ -114,11 +114,12 @@ test("BR-211: country codes share the vertical center of their flags", async ({ 
   expect(Math.abs(await center(country.locator(".fi")) - await center(country.locator("b")))).toBeLessThan(1);
 });
 
-test("BR-209: compact desktop shows the complete default Formed table without page scroll", async ({ page }) => {
+test("BR-209: default Formed results stay visible and reachable at desktop sizes", async ({ page }) => {
   for (const viewport of [
     { width: 1280, height: 720 },
     { width: 1366, height: 768 },
     { width: 1536, height: 864 },
+    { width: 1920, height: 1080 },
   ]) {
     await page.setViewportSize(viewport);
     await ready(page);
@@ -133,22 +134,23 @@ test("BR-209: compact desktop shows the complete default Formed table without pa
         pageWidth: document.documentElement.scrollWidth,
         viewportWidth: innerWidth,
       }));
-      if (viewport.width >= 1366) {
+      if (viewport.width >= 1920) {
         expect(lastRow.y + lastRow.height, `${viewport.width}x${viewport.height} ${locale}`).toBeLessThanOrEqual(geometry.viewportHeight);
         expect(geometry.pageHeight, `${viewport.width}x${viewport.height} ${locale}`).toBeLessThanOrEqual(geometry.viewportHeight);
       } else {
-        // 1280×720 is an additional compact check, not one of the required no-scroll
-        // acceptance viewports. All rows must remain reachable without horizontal loss.
-        expect(lastRow.y + lastRow.height, `${viewport.width}x${viewport.height} ${locale}`).toBeLessThanOrEqual(geometry.pageHeight);
+        await expect(page.locator("#result-title")).toBeInViewport();
+        if (viewport.height >= 768) await expect(rows.first()).toBeInViewport({ ratio: 1 });
+        await rows.last().scrollIntoViewIfNeeded();
+        await expect(rows.last()).toBeInViewport({ ratio: 1 });
       }
       expect(geometry.pageWidth, `${viewport.width}x${viewport.height} ${locale}`).toBeLessThanOrEqual(geometry.viewportWidth);
     }
   }
 });
 
-test("BR-210: desktop query labels and controls share two continuous axes", async ({ page }) => {
+test("BR-210: single-row desktop query labels and controls share two continuous axes", async ({ page }) => {
   await ready(page);
-  for (const width of [1280, 1366, 1440, 1707]) {
+  for (const width of [1620, 1707, 1920, 2560]) {
     await page.setViewportSize({ width, height: 900 });
     for (const locale of ["ru", "en",]) {
       await page.locator("#locale-switcher").selectOption(locale);

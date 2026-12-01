@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { layoutFixture, layoutQuery } from '../fixtures/layout.mjs';
 
-for (const width of [390, 768, 1101, 1440, 2560]) test(`content scale, filter heights and overlays at ${width}`, async ({ page }, info) => {
+for (const width of [390, 768, 1101, 1280, 1440, 2560]) test(`content scale, filter heights and overlays at ${width}`, async ({ page }, info) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.setViewportSize({ width, height: 1100 });
@@ -13,31 +13,36 @@ for (const width of [390, 768, 1101, 1440, 2560]) test(`content scale, filter he
     await page.locator('#locale-switcher').selectOption(locale);
     const geometry = await page.evaluate(() => {
       const root = document.documentElement;
-      const header = document.querySelector<HTMLElement>('.app-header')!;
       const rect = (selector: string) => document.querySelector(selector)!.getBoundingClientRect().toJSON();
+      const fontSize = (selector: string) => {
+        const element = document.querySelector(selector)!;
+        return parseFloat(getComputedStyle(element).fontSize) * element.currentCSSZoom;
+      };
       const controls = ['#selection-panel-toggle', '#sample-scope', '#target-year', '#target-era', '.delta-stepper',
         '#min-result-samples', '#presence-mode-toggle', '#density-step', '#density-anchor', '.query-binary-switch'];
-      const current = { header: rect('.app-header'), brand: rect('.brand-logo-text'),
-        navigation: rect('.research-entrypoints button'), controls: Object.fromEntries(controls.map(s => [s, rect(s)])),
-        scale: Number(getComputedStyle(root).zoom), overflow: root.scrollWidth > innerWidth };
-      // Compare with the previous scale on this same viewport, without rebuilding another app.
-      root.style.zoom = matchMedia('(min-width: 1280px)').matches ? '.8' : '1';
-      header.style.zoom = '1';
-      const previous = { header: rect('.app-header'), brand: rect('.brand-logo-text'), navigation: rect('.research-entrypoints button') };
-      root.style.removeProperty('zoom'); header.style.removeProperty('zoom');
-      return { current, previous };
+      return {
+        navigationHeight: rect('.research-entrypoints button').height,
+        controls: Object.fromEntries(controls.map(s => [s, rect(s)])),
+        scale: Number(getComputedStyle(root).zoom),
+        headerScale: document.querySelector('.app-header')!.currentCSSZoom,
+        yearFontSize: fontSize('#target-year'),
+        resultFontSize: fontSize('#result-body .table-total'),
+        overflow: root.scrollWidth > innerWidth,
+      };
     });
     await info.attach(`geometry-${locale}`, { body: JSON.stringify(geometry), contentType: 'application/json' });
-    const { current, previous } = geometry;
-    expect(current.overflow).toBe(false);
-    expect(Math.abs(current.header.height - previous.header.height)).toBeLessThan(1);
-    expect(Math.abs(current.brand.width - previous.brand.width)).toBeLessThan(1);
-    expect(current.navigation.height / previous.navigation.height).toBeCloseTo(.8, 1);
-    const heights = Object.values(current.controls).map(r => r.height);
-    expect(Math.max(...heights) - Math.min(...heights), JSON.stringify(current.controls)).toBeLessThan(1);
+    expect(geometry.overflow).toBe(false);
+    expect(geometry.scale).toBeCloseTo(.8, 2);
+    expect(geometry.headerScale).toBeCloseTo(1, 2);
+    expect(geometry.navigationHeight).toBeGreaterThanOrEqual(width <= 760 ? 44 : 30);
+    const heights = Object.values(geometry.controls).map(r => r.height);
+    expect(Math.max(...heights) - Math.min(...heights), JSON.stringify(geometry.controls)).toBeLessThan(1);
     if (width > 1100) {
-      const tops = ['#selection-panel-toggle', '#sample-scope', '#target-year', '.delta-stepper'].map(s => current.controls[s].top);
-      expect(Math.max(...tops) - Math.min(...tops), JSON.stringify(current.controls)).toBeLessThan(1);
+      expect(geometry.controls['#target-year'].height).toBeCloseTo(30.4, 1);
+      expect(geometry.yearFontSize).toBeGreaterThanOrEqual(11);
+      expect(geometry.resultFontSize).toBeGreaterThanOrEqual(11);
+      const tops = ['#selection-panel-toggle', '#sample-scope', '#target-year', '.delta-stepper'].map(s => geometry.controls[s].top);
+      expect(Math.max(...tops) - Math.min(...tops), JSON.stringify(geometry.controls)).toBeLessThan(1);
     }
     await page.locator('#max-delta-ybp').fill('450');
     await page.locator('#max-delta-ybp').press('Tab');

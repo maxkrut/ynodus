@@ -195,13 +195,13 @@
 }
 /* Allow for subpixel rounding so scaled source links still reach 24px. */
 .app-header .provenance-rail a {
-  min-width: calc(24.1px / var(--desktop-density));
-  min-height: calc(24.1px / var(--desktop-density));
+  min-width: 24.1px;
+  min-height: 24.1px;
 }
 .app-header .provenance-rail a:focus-visible { outline-offset: -1px; }
 @media (max-width: 760px), (pointer: coarse) {
   .app-header .provenance-rail a {
-    min-width: calc(25px / var(--desktop-density));
-    min-height: calc(25px / var(--desktop-density));
+    min-width: 25px;
+    min-height: 25px;
   }
 }
