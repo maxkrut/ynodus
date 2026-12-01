@@ -85,7 +85,7 @@ jobs:
 
       - name: Save browser failure diagnostics
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: browser-failure-diagnostics
           path: test-results/
@@ -96,11 +96,11 @@ jobs:
 
       - name: Configure Pages
         if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && vars.ENABLE_PAGES == 'true' && (github.event_name != 'workflow_dispatch' || inputs.browser_suite == 'full')
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Upload verified site
         if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && vars.ENABLE_PAGES == 'true' && (github.event_name != 'workflow_dispatch' || inputs.browser_suite == 'full')
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
@@ -121,4 +121,4 @@ jobs:
     steps:
       - name: Deploy verified site
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
