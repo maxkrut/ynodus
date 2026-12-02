@@ -51,8 +51,12 @@ export function renderTimeline(t: (key: TextKey) => string): string {
             <div class="time-axis-periods" aria-hidden="true">
               ${renderPeriodBandsMarkup(t)}
             </div>
-            <div class="timeline-reading-footer"><span class="annotated-label"><span class="density-height-caption" data-i18n="densityHeightShort">${t("densityHeightShort")}</span>${renderAnnotation("density-counts", t)}</span><span data-i18n="densityClickHint">${t("densityClickHint")}</span>${renderPeriodGuide(t)}</div>
-            <div id="target-density-summary" class="time-axis-density-summary" data-i18n="densityAwaitingResults">${t("densityAwaitingResults")}</div>
+            <div class="timeline-reading-footer">
+              <span class="annotated-label"><span class="density-height-caption" data-i18n="densityHeightShort">${t("densityHeightShort")}</span>${renderAnnotation("density-counts", t)}</span>
+              <span data-i18n="densityClickHint">${t("densityClickHint")}</span>
+              <div id="target-density-summary" class="time-axis-density-summary" data-i18n="densityAwaitingResults">${t("densityAwaitingResults")}</div>
+              ${renderPeriodGuide(t)}
+            </div>
             <div id="density-interval-reader" class="density-interval-reader" hidden>
               <div class="density-interval-toolbar">
                 <label class="density-interval-picker" for="density-interval-picker"><span data-i18n="densityChooseInterval">${t("densityChooseInterval")}</span><select id="density-interval-picker" aria-describedby="density-interval-count density-interval-rate" disabled></select></label>

@@ -61,6 +61,7 @@
 .results .table-wrap th:first-child { width: 36px; }
 .results .mockup-row-number { white-space: nowrap; }
 @media (min-width: 1280px) and (max-height: 800px) {
+  .timeline-zone { padding-bottom: 4px; margin-bottom: 4px; }
   .results .table-wrap td { padding-block: 2px; }
 }
 /* Center complete cell contents, including wrapped values. */

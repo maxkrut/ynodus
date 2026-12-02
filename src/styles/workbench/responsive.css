@@ -157,7 +157,7 @@
   .timeline-density-legend { flex-wrap: wrap; margin-left: 0; gap: 6px; }
   .period-guide-caveat { max-width: none; }
   .time-axis-periods { --period-base-height: 34px; }
-  .axis-bce-mid { display: block; }
+  .axis-bce-mid { display: block; transform: none; }
   .time-axis-labels .axis-zero { display: none; }
   .time-axis-scale-note strong { font-size: 8px; }
   .result-reading-line { font-size: 11px; padding-bottom: 10px; }

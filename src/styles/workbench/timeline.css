@@ -33,7 +33,7 @@
 .time-axis-labels .axis-ce { right: 0; }
 .axis-bce-mid { left: var(--bce-mid-pos); transform: translateX(-50%); }
 .axis-zero { left: var(--zero-pos); transform: translateX(-100%); margin-left: -8px; }
-.axis-target { left: var(--target-pos); transform: translateX(-50%); top: -42px; font-size: 15px; color: var(--accent-dark); background: #fff; padding: 0 5px; font-weight: 600; }
+.axis-target { left: var(--target-pos); transform: translateX(-50%); top: -42px; font-size: 15px; line-height: 18px; color: var(--accent-dark); background: #fff; padding: 0 5px; font-weight: 600; }
 .target-left-edge .axis-target { transform: none; }
 .target-right-edge .axis-target { transform: translateX(-100%); }
 .time-axis-scale-note { display: flex; position: relative; width: var(--bce-mid-pos); margin-top: 21px; height: 17px; align-items: center; justify-content: center; font-size: 9px; color: var(--muted); }
