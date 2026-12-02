@@ -116,7 +116,12 @@ export function countryEvidenceForBranch(
   const signature = value.signatureIndex.get(anchorId);
   if (!signature || !value.countries.has(country)) return null;
 
-  const supporting = supportingRecords(value.samplesByCountry.get(country) ?? [], anchorId);
+  const countryRecords = value.samplesByCountry.get(country) ?? [];
+  const branchRecords = value.samplesByClade.get(anchorId) ?? [];
+  const candidates = branchRecords.length < countryRecords.length
+    ? branchRecords.filter(record => record.country === country)
+    : countryRecords;
+  const supporting = supportingRecords(candidates, anchorId);
   if (supporting.length === 0) return null;
 
   const path = pathToAnchor(supporting, anchorId);

@@ -12,7 +12,8 @@ export function collectIntervalDensity(index: TreeIndex, countries: string[], pr
   const bins = requestedBins ?? densityIntervals(300, sliderRangeMax(true), { fullRange: true, maxFormedYbp: index.maxFormedYbp });
   const key = densityScopeIdentity(index, countries, presence, anchor, minimum, bins);
   if (!bins.length || bins.length > 8192) return { densityKey: `invalid-grid|${key}`, densityRows: [] };
-  const cached = readDensityRows(key);
+  const evidenceKey = densityScopeIdentity(index, countries, presence, anchor, minimum);
+  const cached = readDensityRows(evidenceKey);
   if (cached) return { densityKey: key, densityRows: cached };
   const rawKey = densityScopeIdentity(index, countries, "any", anchor);
   let groups = readDensityGroups(rawKey);
@@ -21,7 +22,7 @@ export function collectIntervalDensity(index: TreeIndex, countries: string[], pr
     writeDensityGroups(rawKey, groups);
   }
   const rows = matchingRows(groups, countriesForDataset(index, countries, presence, minimum), presence);
-  writeDensityRows(key, rows);
+  writeDensityRows(evidenceKey, rows);
   return { densityKey: key, densityRows: rows };
 }
 

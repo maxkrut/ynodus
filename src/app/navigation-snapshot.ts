@@ -33,6 +33,7 @@ const SCROLL_CONTAINERS = ".evidence-tree-viewport, .profile-formed-groups, .tab
 const record = (value: unknown): Record<string, unknown> => value && typeof value === "object" ? value as Record<string, unknown> : {};
 const text = (value: unknown, limit: number) => typeof value === "string" ? value.slice(0, limit) : "";
 const count = (value: unknown, fallback = 0) => Number.isInteger(value) && Number(value) >= 0 && Number(value) <= 1_000_000 ? Number(value) : fallback;
+const scrollOffset = (value: unknown) => typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1_000_000 ? value : 0;
 
 /** Saved navigation contains public identifiers and presentation metadata, never result payloads. */
 export function readNavigationSnapshot(value: unknown): NavigationSnapshot | undefined {
@@ -70,14 +71,14 @@ export function readNavigationSnapshot(value: unknown): NavigationSnapshot | und
       opened: Array.isArray(tree.opened) ? tree.opened.slice(0,2048).map(safeClade).filter((id): id is string => !!id) : undefined,
       closed: Array.isArray(tree.closed) ? tree.closed.slice(0,2048).map(safeClade).filter((id): id is string => !!id) : [],
       countries: Array.isArray(tree.countries) ? tree.countries.filter((code): code is string => typeof code === "string" && /^[A-Z]{3}$/.test(code)).slice(0,300) : [],
-      offset: count(tree.offset), treeScrollLeft: count(tree.treeScrollLeft), selected: safeClade(tree.selected) ?? undefined, inspectorOpen: tree.inspectorOpen === true,
+      offset: count(tree.offset), treeScrollLeft: scrollOffset(tree.treeScrollLeft), selected: safeClade(tree.selected) ?? undefined, inspectorOpen: tree.inspectorOpen === true,
       countriesOpen: tree.countriesOpen === true,
     } : undefined,
     branchTree: safeClade(branch.anchor) ? {
       offset: count(branch.offset),
       anchor: safeClade(branch.anchor)!, query: text(branch.query, 100),
       searchClosed: Array.isArray(branch.searchClosed) ? branch.searchClosed.slice(0,2048).map(safeClade).filter((id): id is string => !!id) : [],
-      treeScrollLeft: count(branch.treeScrollLeft),
+      treeScrollLeft: scrollOffset(branch.treeScrollLeft),
       opened: Array.isArray(branch.opened) ? branch.opened.slice(0, 2048).map(safeClade).filter((id): id is string => !!id) : [],
       limits: Array.isArray(branch.limits) ? branch.limits.slice(0, 2048).filter(row => Array.isArray(row) && safeClade(row[0])).map(row => [row[0], count(row[1], 20)]) : [],
     } : undefined,
@@ -85,11 +86,11 @@ export function readNavigationSnapshot(value: unknown): NavigationSnapshot | und
     profileExplorer: safeClade(explorer.anchor) ? {
       anchor: safeClade(explorer.anchor)!, selected: safeClade(explorer.selected) ?? safeClade(explorer.anchor)!,
       rows: Math.max(20,count(explorer.rows,20)), offset: count(explorer.offset),
-      countryScroll: count(explorer.countryScroll),
+      countryScroll: scrollOffset(explorer.countryScroll),
       countriesOpen: explorer.countriesOpen === true,
       inspectorOpen: explorer.inspectorOpen === true,
       extrasOpen: Array.isArray(explorer.extrasOpen) ? explorer.extrasOpen.filter(key => key === "formed" || key === "details") : [],
-      treeScrollLeft: count(explorer.treeScrollLeft),
+      treeScrollLeft: scrollOffset(explorer.treeScrollLeft),
       countries: Array.isArray(explorer.countries) ? [...new Set(explorer.countries.filter(code => typeof code === "string" && /^[A-Z]{3}$/.test(code)))].slice(0, 300) as string[] : [],
       query: text(explorer.query, 100),
       countrySearch: text(explorer.countrySearch,120),
@@ -101,7 +102,7 @@ export function readNavigationSnapshot(value: unknown): NavigationSnapshot | und
     } : undefined,
     details: Array.isArray(raw.details) ? raw.details.filter(Number.isSafeInteger).map(value => count(value)) : [],
     innerScroll: Array.isArray(raw.innerScroll) ? raw.innerScroll.filter(row => Array.isArray(row) && row.length === 3)
-      .map(row => [count(row[0]), count(row[1]), count(row[2])]) : [],
+      .map(row => [count(row[0]), scrollOffset(row[1]), scrollOffset(row[2])]) : [],
     time: { tableSort: sort(time.tableSort), crossingTableSort: sort(time.crossingTableSort),
       tableRowLimit: count(time.tableRowLimit, 50), crossingTableRowLimit: count(time.crossingTableRowLimit, 50),
       resultMacroGroup: safeClade(time.resultMacroGroup), crossingMacroGroup: safeClade(time.crossingMacroGroup) },

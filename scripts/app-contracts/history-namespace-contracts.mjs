@@ -7,25 +7,28 @@ export async function assertHistoryNamespaceMigration() {
   const { readNavigationSnapshot } = await loadModule("app/navigation-snapshot.ts");
   const saved = readNavigationSnapshot({ scroll: 120, time: { tableSort: { key: "total", direction: "desc" } },
     tree: { country: "RUS", query: "R-SYN", opened: ["R-SYN-ROOT"], macro: "R1a", browse: true, searchLimit: 40,
-      closed: ["R-SYN-CHILD"], countries: ["RUS"], treeScrollLeft: 12, offset: 100 },
+      closed: ["R-SYN-CHILD"], countries: ["RUS"], treeScrollLeft: 12.25, offset: 100 },
     branchTree: { anchor: "R-SYN-ROOT", mode: "tree", rows: 20, searchLimit: 40,
-      opened: ["R-SYN-ROOT"], limits: [["R-SYN-ROOT", 40]], query: "R-SYN", treeScrollLeft: 24 },
+      opened: ["R-SYN-ROOT"], limits: [["R-SYN-ROOT", 40]], query: "R-SYN", treeScrollLeft: 24.5 },
     profileExplorer: { anchor: "R-SYN-ROOT", selected: "R-SYN-CHILD", mode: "tree", rows: 100,
-      closed: ["R-SYN-CHILD"], countries: ["RUS"], query: "R-SYN", treeScrollLeft: 36, inspectorOpen: true } });
+      closed: ["R-SYN-CHILD"], countries: ["RUS"], query: "R-SYN", treeScrollLeft: 36.75, countryScroll: 7.5, inspectorOpen: true },
+    innerScroll: [[0, 10.25, 30.75], [1, Infinity, -3]] });
   assert.deepEqual(saved.tree.closed, ["R-SYN-CHILD"]);
   assert.equal(saved.tree.macro, "R1a");
   assert.equal(saved.tree.browse, true);
   assert.deepEqual(saved.tree.countries, ["RUS"]);
   assert.equal(saved.tree.offset, 100);
-  assert.equal(saved.tree.treeScrollLeft, 12);
+  assert.equal(saved.tree.treeScrollLeft, 12.25);
   assert.deepEqual(saved.branchTree.opened, ["R-SYN-ROOT"]);
   assert.deepEqual(saved.branchTree.limits, [["R-SYN-ROOT", 40]]);
   assert.equal(saved.branchTree.query, "R-SYN");
-  assert.equal(saved.branchTree.treeScrollLeft, 24);
+  assert.equal(saved.branchTree.treeScrollLeft, 24.5);
   assert.equal(saved.profileExplorer.selected, "R-SYN-CHILD");
   assert.deepEqual(saved.profileExplorer.countries, ["RUS"]);
   assert.deepEqual(saved.profileExplorer.closed, ["R-SYN-CHILD"]);
-  assert.equal(saved.profileExplorer.treeScrollLeft, 36);
+  assert.equal(saved.profileExplorer.treeScrollLeft, 36.75);
+  assert.equal(saved.profileExplorer.countryScroll, 7.5);
+  assert.deepEqual(saved.innerScroll, [[0, 10.25, 30.75], [1, 0, 0]]);
   assert.equal(saved.profileExplorer.inspectorOpen, true);
   for (const state of [saved.tree, saved.branchTree, saved.profileExplorer]) {
     assert.ok(!("mode" in state) && !("searchLimit" in state), "retired controls do not survive snapshot normalization");

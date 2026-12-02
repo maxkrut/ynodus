@@ -32,6 +32,11 @@ function check(index, minima, countries, grids, collect, reset) {
   const restored = collect(index, { ...base, densityIntervals: grids[0], knownDensityKey: invalid.densityKey });
   assert.notEqual(restored.densityKey, invalid.densityKey, "an invalid/zero grid cannot poison the valid Any cache");
   assert.ok(restored.densityRows.length > 0);
+  const common = { ...base, presenceMode: "all", minSamples: 1 };
+  const density = collect(index, { ...common, densityIntervals: grids[0] });
+  const regridded = collect(index, { ...common, densityIntervals: grids[1], knownDensityKey: density.densityKey });
+  assert.notEqual(regridded.densityKey, density.densityKey, "the chart key must identify the new grid");
+  assert.strictEqual(regridded.densityRows, density.densityRows, "changing the grid must reuse qualified evidence rows");
   for (const bins of grids) for (const minSamples of minima) for (const presenceMode of ["all", "any"]) {
     const query = { target: 15900, selectedCountries: countries, presenceMode, minSamples,
       sliceMode: "formed", maxDeltaYbp: 300, anchorId: null, scopeAllCountries: false,

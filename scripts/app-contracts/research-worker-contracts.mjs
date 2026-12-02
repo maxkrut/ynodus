@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { ROOT } from "./runtime.mjs";
+import { compact } from "../semantic-audit/fixtures.mjs";
 import {
   analyzePayload, analysisState, analysisResult, analysisSliceResult,
   fakeWorker, fakeElement, fakeEventTarget, signatureRow, resultRow,
@@ -225,6 +226,54 @@ export async function assertWorkerResponseAndSupersessionContract(createWorkerCl
     }, "a timed-out dataset load must be invalidated inside the worker");
   } finally {
     globalThis.window = previousWindow;
+  }
+}
+
+export async function assertWorkerCancelsIndexDownloads(loadWorker) {
+  const previousSelf = globalThis.self;
+  const previousFetch = globalThis.fetch;
+  const downloads = [], replies = [];
+  let dispatch;
+  globalThis.self = {
+    addEventListener(_type, listener) { dispatch = listener; },
+    postMessage(reply) { replies.push(reply); },
+  };
+  // Return late data even after abort to exercise the index ownership guard.
+  globalThis.fetch = (_url, { signal }) => new Promise(resolve => {
+    downloads.push({ signal, resolve });
+  });
+  const start = id => dispatch({ data: { id, type: "load", url: "https://example.test/fixture" } });
+  const cancel = (id, loadId) => dispatch({ data: { id, type: "cancelLoad", loadId } });
+  const respond = (download, samples) => downloads[download].resolve(
+    new Response(JSON.stringify(compact([-1], [5500], [[0, 0, samples]]))),
+  );
+  try {
+    await loadWorker();
+    start(1);
+    start(2);
+    assert.ok(downloads[0].signal.aborted, "a new snapshot must abort the earlier download");
+    cancel(3, 1);
+    assert.equal(downloads[1].signal.aborted, false, "a late cancellation must leave the current download alive");
+    cancel(4, 2);
+    assert.ok(downloads[1].signal.aborted, "the timeout cancellation must abort the current download");
+    start(5);
+    respond(2, 3);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(replies.map(({ id, type }) => [id, type]), [[5, "load"]]);
+    respond(0, 1);
+    respond(1, 2);
+    await new Promise(resolve => setImmediate(resolve));
+    dispatch({ data: { id: 6, type: "signatureOptions", query: "" } });
+    assert.deepEqual(replies.map(({ id, type }) => [id, type]), [[5, "load"], [6, "signatureOptions"]]);
+    assert.equal(replies[1].options[0].total, 3, "late downloads cannot replace the current index");
+    start(7);
+    downloads[3].resolve(new Response("", { status: 503 }));
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(replies.at(-1).id, 7);
+    assert.equal(replies.at(-1).type, "error");
+  } finally {
+    globalThis.self = previousSelf;
+    globalThis.fetch = previousFetch;
   }
 }
 

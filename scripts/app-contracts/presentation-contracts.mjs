@@ -21,8 +21,6 @@ export function assertHeaderAndLanguageContracts(renderAppShell, en) {
   const workerSource = fs.readFileSync(path.join(ROOT, "src/analysis-worker.ts"), "utf8");
   assert.match(workerSource, /returned \$\{received\} instead of JSON/,
     "a static-host HTML fallback must produce a useful dataset-loading error");
-  assert.match(workerSource, /message\.id !== latestLoadId/,
-    "a superseded or timed-out dataset load must not mutate the active worker index");
   const stateSource = fs.readFileSync(path.join(ROOT, "src/app/state.ts"), "utf8");
   assert.match(stateSource, /locale:\s*DEFAULT_LOCALE/);
 

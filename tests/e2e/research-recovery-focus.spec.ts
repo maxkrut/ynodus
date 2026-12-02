@@ -150,3 +150,52 @@ test("the same index status follows the active workspace and locale during an ou
   await expect(countryStatus.locator(".empty-title")).toHaveText(indexFailed("ru"));
   await expect(page.locator("[data-retry-load]")).toBeEnabled();
 });
+
+test("the linked profile keeps a pending ambiguous lookup and its choices", async ({ page }) => {
+  let release = () => {};
+  const pendingIndex = new Promise<void>(resolve => { release = resolve; });
+  await page.route(indexUrl, async route => {
+    await pendingIndex;
+    await route.fulfill({ json: layoutFixture() });
+  });
+  await page.goto("/?lang=en&view=profile&clade=R-SYN-ROOT&countries=RUS", { waitUntil: "domcontentloaded" });
+  const input = page.locator("#profile-clade-search");
+  await input.fill("R-SYN-10");
+  await input.press("Enter");
+  await expect(page.locator("#profile-lookup-status")).toContainText(/loading/i);
+  release();
+  await expect(page.locator(".profile-compact-header h3")).toHaveText("R-SYN-ROOT");
+  await expect(input).toHaveValue("R-SYN-10");
+  const choices = page.locator("[data-profile-option]");
+  await expect.poll(() => choices.count()).toBeGreaterThan(1);
+  await choices.filter({ hasText: /^R-SYN-100$/ }).click();
+  await expect(page.locator(".profile-compact-header h3")).toHaveText("R-SYN-100");
+});
+
+test("scrolling a research matrix coalesces history saves and survives immediate reload", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.addInitScript(() => {
+    const replace = history.replaceState.bind(history);
+    let writes = 0;
+    history.replaceState = (...args) => { writes++; replace(...args); };
+    Object.defineProperty(window, "auditHistoryWrites", { get: () => writes });
+  });
+  await page.route(indexUrl, route => route.fulfill({ json: layoutFixture() }));
+  await page.goto("/?lang=ru&view=profile&clade=R-SYN-100&countries=RUS");
+  const matrix = page.locator("#profile-content .tree-sheet-scroll");
+  await expect(matrix).toBeVisible();
+  const { writes, scrollLeft } = await matrix.evaluate(node => {
+    const before = Reflect.get(window, "auditHistoryWrites");
+    const max = node.scrollWidth - node.clientWidth;
+    for (let step = 1; step <= 20; step++) {
+      node.scrollLeft = max * step / 25;
+      node.dispatchEvent(new Event("scroll"));
+    }
+    return { writes: Reflect.get(window, "auditHistoryWrites") - before, scrollLeft: node.scrollLeft };
+  });
+  expect(writes).toBe(0);
+  expect(scrollLeft).toBeGreaterThan(40);
+  await page.reload();
+  await expect(matrix).toBeVisible();
+  await expect.poll(async () => Math.abs(await matrix.evaluate(node => node.scrollLeft) - scrollLeft)).toBeLessThanOrEqual(1);
+});

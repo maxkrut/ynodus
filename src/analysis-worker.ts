@@ -16,7 +16,7 @@ import type {
 } from "./worker/types";
 
 let index: TreeIndex | null = null;
-let latestLoadId = 0;
+let activeLoad: { id: number; controller: AbortController } | undefined;
 const analyzeScheduler = createLatestOnlyScheduler<Extract<WorkerRequest, { type: "analyze" }>>(
   handleAnalyze,
 );
@@ -28,18 +28,24 @@ const densityScheduler = createLatestOnlyScheduler<Extract<WorkerRequest, { type
   } catch (error) { postError(message.id, error); }
 });
 
-self.addEventListener("message", (event: MessageEvent<WorkerRequest>) => {
-  if (event.data.type === "cancelLoad") {
-    if (event.data.loadId === latestLoadId) latestLoadId = event.data.id;
+self.addEventListener("message", ({ data }: MessageEvent<WorkerRequest>) => {
+  if (data.type === "cancelLoad") {
+    if (activeLoad?.id === data.loadId) {
+      activeLoad.controller.abort();
+      activeLoad = undefined;
+    }
     return;
   }
-  if (event.data.type === "analyze") {
-    analyzeScheduler.enqueue(event.data);
+  if (data.type === "load") {
+    void loadIndex(data);
     return;
   }
-  if (event.data.type === "density") { densityScheduler.enqueue(event.data); return; }
-  if (event.data.type === "load") latestLoadId = event.data.id;
-  void handleMessage(event.data);
+  if (data.type === "analyze") {
+    analyzeScheduler.enqueue(data);
+    return;
+  }
+  if (data.type === "density") { densityScheduler.enqueue(data); return; }
+  handleResearch(data);
 });
 
 function handleAnalyze(message: Extract<WorkerRequest, { type: "analyze" }>): void {
@@ -68,25 +74,25 @@ function handleAnalyze(message: Extract<WorkerRequest, { type: "analyze" }>): vo
   }
 }
 
-async function handleMessage(
-  message: Exclude<WorkerRequest, { type: "analyze" } | { type: "cancelLoad" }>,
-): Promise<void> {
+async function loadIndex(message: Extract<WorkerRequest, { type: "load" }>): Promise<void> {
+  activeLoad?.controller.abort();
+  const load = { id: message.id, controller: new AbortController() };
+  activeLoad = load;
   try {
-    if (message.type === "load") {
-      const data = await fetchJson<HrasIndex>(message.url);
-      if (message.id !== latestLoadId) return;
-      const nextIndex = buildIndex(data, message.sampleScope);
-      if (message.id !== latestLoadId) return;
-      resetSliceAnalysisCaches();
-      index = nextIndex;
-      post({
-        id: message.id,
-        type: "load",
-        index: summarizeIndex(index),
-      });
-      return;
-    }
+    const data = await fetchJson<HrasIndex>(message.url, load.controller.signal);
+    if (activeLoad !== load) return;
+    index = buildIndex(data, message.sampleScope);
+    resetSliceAnalysisCaches();
+    post({ id: message.id, type: "load", index: summarizeIndex(index) });
+  } catch (error) {
+    if (activeLoad === load) postError(message.id, error);
+  } finally {
+    if (activeLoad === load) activeLoad = undefined;
+  }
+}
 
+function handleResearch(message: Exclude<WorkerRequest, { type: "load" | "cancelLoad" | "analyze" | "density" }>): void {
+  try {
     const value = ensureIndex();
 
     if (message.type === "signatureOptions") {
@@ -131,8 +137,8 @@ async function handleMessage(
   }
 }
 
-async function fetchJson<T>(url: string): Promise<T> {
-  const response = await fetch(url, { cache: "no-cache" });
+async function fetchJson<T>(url: string, signal: AbortSignal): Promise<T> {
+  const response = await fetch(url, { cache: "no-cache", signal });
   if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
   const payload = await response.text();
   try {

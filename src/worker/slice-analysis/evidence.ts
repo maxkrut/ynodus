@@ -117,12 +117,7 @@ export function collectEvidenceRows(
   };
 }
 
-/**
- * Collapses only connected parent -> child candidates that share an exact
- * source formed date. Evidence is rebuilt from sample records so one sample
- * supporting several ancestors/descendants contributes only once to the
- * canonical group total and country count.
- */
+/** Count each dated node's support before the chart applies its country rule. */
 function addDensityEvidence(
   groups: Map<string, DensityEvidenceRow>,
   node: ResultRow["node"],

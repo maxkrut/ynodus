@@ -7,7 +7,7 @@ import { assertNeutralButtonColorContracts, assertSourceDateFormatting, assertIn
 import { assertCountryPickerDisclosureContracts, assertLocalizedPresentationContracts } from "./app-contracts/country-localization-contracts.mjs";
 import { assertAnalysisRequestContract, assertImmediateRecalculationContract, assertCountryMinimumReset } from "./app-contracts/analysis-contracts.mjs";
 import { assertLocalePreservesQueryAndResultState, assertLocaleDoesNotResurrectPendingResults, assertLocalePreservesLoadRetry, assertResearchNavigationInvalidatesStaleRequests } from "./app-contracts/locale-research-contracts.mjs";
-import { assertResearchEntityHistoryRestoresContext, assertWorkerResponseAndSupersessionContract, assertLatestOnlySchedulerContract, assertWholeCountryOverviewPartition } from "./app-contracts/research-worker-contracts.mjs";
+import { assertResearchEntityHistoryRestoresContext, assertWorkerResponseAndSupersessionContract, assertWorkerCancelsIndexDownloads, assertLatestOnlySchedulerContract, assertWholeCountryOverviewPartition } from "./app-contracts/research-worker-contracts.mjs";
 import { assertTimelineScaleContracts, assertDensityIntervals, assertDensityMeasures } from "./app-contracts/timeline-contracts.mjs";
 import { assertExactProfileLookupPriority, assertProfileLookupContract } from "./app-contracts/profile-lookup-contracts.mjs";
 import { assertResultDetails } from "./app-contracts/result-detail-contracts.mjs";
@@ -253,6 +253,7 @@ try {
   await assertResearchNavigationInvalidatesStaleRequests(createResearchController);
   await assertResearchEntityHistoryRestoresContext(createResearchController);
   await assertWorkerResponseAndSupersessionContract(createWorkerClient, crossing);
+  await assertWorkerCancelsIndexDownloads(() => loadModule("analysis-worker.ts"));
   assertLatestOnlySchedulerContract(createLatestOnlyScheduler);
   assertLazyCountryPills(
     renderCountryPills,

@@ -63,6 +63,7 @@ export function createResearchNavigation(options: Options) {
   let pending = true;
   let startupPending = true;
   let restoring = false;
+  let saveTimer: ReturnType<typeof setTimeout> | undefined;
   const visited = new Map<string, NavigationSnapshot>();
   const routes = new Map<string, ResearchHistoryRoute>();
   const entryKey = () => `${entry.owner}:${entry.index}`;
@@ -83,7 +84,19 @@ export function createResearchNavigation(options: Options) {
     if (!(entry.route.view === "profile" && entry.route.detail)) entry.workspaces[entry.route.view] = workspace;
     if (entry.route.view === "country") entry.workspaces[entry.route.parentView ?? "profile"] = workspace;
   }
-  function save() { remember(); persist(); }
+  function cancelSave() {
+    if (saveTimer === undefined) return;
+    clearTimeout(saveTimer);
+    window.removeEventListener("beforeunload", save);
+    saveTimer = undefined;
+  }
+  function save() { cancelSave(); remember(); persist(); }
+  function scheduleSave() {
+    // Reload captures history state while the document is still active.
+    if (saveTimer === undefined) window.addEventListener("beforeunload", save);
+    else clearTimeout(saveTimer);
+    saveTimer = setTimeout(save, 150);
+  }
   if (enabled) {
     writeRouteHistory(options.initial, "replace"); persist();
     history.scrollRestoration = "manual";
@@ -94,6 +107,7 @@ export function createResearchNavigation(options: Options) {
       startupPending = false;
       const token = ++generation;
       // popstate fires after history moved: retain the departed UI in memory for Forward.
+      cancelSave();
       remember();
       const departed = entry;
       options.dismiss(); options.invalidate();
@@ -121,6 +135,7 @@ export function createResearchNavigation(options: Options) {
     });
   }
   function commit(target: Workspace, mode: "push" | "replace") {
+    cancelSave();
     startupPending = false;
     generation += 1;
     restoring = false;
@@ -213,5 +228,5 @@ export function createResearchNavigation(options: Options) {
       queueMicrotask(() => { if (token === generation) restoreNavigationPosition(route, snapshot); });
     }
   }
-  return { navigate, revise, reconcile, workspace, back, render, flush, remember: save, keepPosition: () => { pending = false; } };
+  return { navigate, revise, reconcile, workspace, back, render, flush, remember: scheduleSave, keepPosition: () => { pending = false; } };
 }

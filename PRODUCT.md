@@ -196,9 +196,10 @@ Common keys also include minimum and, above zero, the actual interval boundaries
 With unchanged interval bounds, the selected date/window and Crossing option do not
 affect density. Changing the window can change the bins when step sync is enabled.
 All-branches density ignores minimum; strict zero and Any do not depend on binning.
-Raw scope cache holds one scope; density cache is bounded to 16 keys / 100,000 rows
-and invalidated when index/evidence scope changes. Chart-only interval requests run
-in the Worker with latest-only commits, independently of table queries and export.
+Raw scope cache holds one scope. The Worker reuses qualified rows across interval
+changes under the same evidence scope. The row cache is bounded to 16 keys /
+100,000 rows and invalidated when the index changes. Chart-only interval requests
+run in the Worker with latest-only commits, independently of table queries and export.
 
 The shared axis is linear from 1950 CE to 10,000 BCE (11,949 YBP), logarithmic
 earlier. Dates, periods, slider, window and bars use that same transformation.

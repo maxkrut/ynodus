@@ -136,7 +136,11 @@ export function createProfileLookup(options: ProfileLookupOptions): {
   });
 
   return {
-    beginProfileLoad: () => { loadRevision = revision; return revision; },
+    beginProfileLoad: () => {
+      // A linked profile can open before an already typed lookup finishes.
+      if (!deferred && timer === undefined) loadRevision = revision;
+      return loadRevision;
+    },
     hasNewDraft: previous => revision !== previous,
     render(): void {
       const id = options.profileId();
