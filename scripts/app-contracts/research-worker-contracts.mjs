@@ -27,6 +27,8 @@ export async function assertResearchEntityHistoryRestoresContext(createResearchC
     querySelector: () => null,
   };
   const state = {
+    index: provenanceIndex(),
+    loading: false,
     results: [],
     analysisBusy: false,
     researchView: "time",
@@ -88,6 +90,7 @@ export async function assertResearchEntityHistoryRestoresContext(createResearchC
     const controller = createResearchController({
       state,
       elements,
+      locale: () => "en",
       workerClient: {
         request: async (message) => message.type === "subcladeProfile"
           ? { type: "subcladeProfile", profile: profile(message.clade) }
@@ -121,22 +124,19 @@ export async function assertResearchEntityHistoryRestoresContext(createResearchC
       "research history must identify the profile or country scope, not only the visible workspace",
     );
 
-    listeners.get("popstate")({
+    await listeners.get("popstate")({
       state: {
         ynodusView: "country",
         ynodusCountry: "RUS",
         ynodusAnchor: "R-ROOT",
       },
     });
-    await Promise.resolve();
-    await Promise.resolve();
     assert.equal(state.researchView, "country");
     assert.equal(state.countryEvidence?.country, "RUS");
     assert.equal(state.countryEvidence?.anchor.id, "R-ROOT");
 
     controller.back();
-    await Promise.resolve();
-    await Promise.resolve();
+    await new Promise(resolve => setImmediate(resolve));
     assert.equal(state.researchView, "profile");
     assert.equal(state.profile?.node.id, "R-ROOT",
       "Back to profile from restored country evidence must return to its anchor profile");

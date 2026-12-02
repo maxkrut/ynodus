@@ -46,7 +46,7 @@ export function createAppLifecycle(options: AppLifecycleOptions) {
 
     if (state.loading) return;
 
-    placeLoadStatus(false);
+    setLoadStatus(false);
     setLoading(true);
     invalidateAnalysisRequests();
     state.results = [];
@@ -64,11 +64,13 @@ export function createAppLifecycle(options: AppLifecycleOptions) {
     exportButton.disabled = true;
     state.loadErrorDetail = null;
     options.renderTarget?.();
+    options.renderResearchView?.();
 
     try {
       const response = await workerClient.request({ type: "load", url: dataUrl, sampleScope: readSampleScope() });
       if (response.type !== "load") throw new Error("Unexpected worker response.");
       const index = normalizeWorkerIndex(response.index);
+      setLoadStatus(false);
       state.index = index;
       state.results = [];
       state.crossingResults = [];
@@ -120,7 +122,7 @@ export function createAppLifecycle(options: AppLifecycleOptions) {
     if (!detail) return;
     const errorMessage = runtimeErrorSummary(detail, options.t, "load");
     options.resultsRoot.hidden = true;
-    placeLoadStatus(true);
+    setLoadStatus(true);
     options.emptyState.hidden = false;
     options.emptyState.innerHTML = `
       <div class="empty-content">
@@ -139,10 +141,9 @@ export function createAppLifecycle(options: AppLifecycleOptions) {
       });
   }
 
-  function placeLoadStatus(failed: boolean): void {
+  function setLoadStatus(failed: boolean): void {
     const { emptyState, resultsRoot } = options;
-    const anchor = failed ? resultsRoot.closest("#time-workspace")?.querySelector(".query-zone") : resultsRoot;
-    if (anchor && anchor.previousElementSibling !== emptyState) anchor.before(emptyState);
+    if (!failed && resultsRoot.previousElementSibling !== emptyState) resultsRoot.before(emptyState);
     emptyState.setAttribute("role", failed ? "alert" : "status");
     emptyState.setAttribute("aria-live", failed ? "assertive" : "polite");
   }

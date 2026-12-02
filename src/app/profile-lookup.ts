@@ -71,7 +71,7 @@ export function createProfileLookup(options: ProfileLookupOptions): {
     rows = [];
     invalid = false;
     if (!query) { message = null; paint(); return; }
-    message = options.ready() ? "profileLookupLoading" : options.loadFailed?.() ? "profileLookupIndexFailed" : "profileLookupWait";
+    message = options.ready() ? "profileLookupLoading" : options.loadFailed?.() ? null : "profileLookupWait";
     paint();
     if (!options.ready()) { deferred = { query, submit }; return; }
     try {
@@ -150,7 +150,7 @@ export function createProfileLookup(options: ProfileLookupOptions): {
       if (!options.active()) clear();
       if (deferred && options.ready() && input.value.trim() === deferred.query) {
         void search(deferred.submit);
-      } else if (deferred && options.loadFailed?.()) message = "profileLookupIndexFailed";
+      } else if (deferred) message = options.loadFailed?.() ? null : "profileLookupWait";
       const title = root.querySelector<HTMLElement>("#profile-workspace-title");
       const label = form.querySelector<HTMLLabelElement>("label");
       for (const [element, key] of [

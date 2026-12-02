@@ -16,7 +16,7 @@ type Options = {
 
 export function renderCountryOverviewView(options: Options): void {
   const { state, elements, markup } = options;
-  if (state.researchView !== "country-overview") {
+  if (state.researchView !== "country-overview" || !state.index) {
     elements.countryOverviewContent.replaceChildren();
     return;
   }
@@ -29,6 +29,7 @@ export function renderCountryOverviewView(options: Options): void {
 
 export function renderCountryOverviewOptions(options: Options): void {
   const { state, elements } = options;
+  elements.countryOverviewSelect.closest?.("form")?.toggleAttribute("hidden", !state.index);
   const selected = state.countryOverview?.country ?? elements.countryOverviewSelect.value;
   const entries = [...(state.index?.countries.keys() ?? [])].sort((left, right) =>
     options.countryName(left).localeCompare(options.countryName(right), options.locale()));

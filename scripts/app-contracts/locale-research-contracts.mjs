@@ -217,6 +217,8 @@ export async function assertResearchNavigationInvalidatesStaleRequests(createRes
   let resolveRequest;
   const request = new Promise((resolve) => { resolveRequest = resolve; });
   const state = {
+    index: provenanceIndex(),
+    loading: false,
     researchView: "time",
     researchBusy: false,
     researchError: null,
@@ -251,6 +253,7 @@ export async function assertResearchNavigationInvalidatesStaleRequests(createRes
     const controller = createResearchController({
       state,
       elements,
+      locale: () => "en",
       workerClient: { request: () => request },
       t: (key) => key,
       formatCalendar: String,
@@ -265,7 +268,7 @@ export async function assertResearchNavigationInvalidatesStaleRequests(createRes
       renderSliceCopy: () => {},
     });
     const pending = controller.loadProfile("R-LATE");
-    listeners.get("popstate")({ state: { ynodusView: "time" } });
+    const back = listeners.get("popstate")({ state: { ynodusView: "time" } });
     resolveRequest({
       type: "subcladeProfile",
       profile: {
@@ -279,6 +282,7 @@ export async function assertResearchNavigationInvalidatesStaleRequests(createRes
     });
     assert.equal(await pending, false,
       "a profile response arriving after Back must be rejected as stale");
+    await back;
     assert.equal(state.researchView, "time");
     assert.equal(state.profile, null);
     assert.equal(state.researchBusy, false);

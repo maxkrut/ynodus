@@ -51,7 +51,15 @@ export function createCountryComparisonPicker(o:Options){
     if(button.hasAttribute("data-comparison-close"))close();
     if(button.hasAttribute("data-comparison-apply")){const countries=[...draft].sort();close();o.onApply(countries);}
     if(button.dataset.countryComparisonRemove)o.onApply(selected().filter(code=>code!==button.dataset.countryComparisonRemove));
-    if(button.closest("[data-comparison-list]")&&button.dataset.countryAction){draft=new Set(button.dataset.countryAction==="all"?[...(o.index()?.countries.keys()??[])]:[]);draft.add(overview.country);list();}
+    const countryList = button.closest("[data-comparison-list]");
+    if (countryList && button.dataset.countryAction) {
+      draft = new Set(button.dataset.countryAction === "all" ? o.index()?.countries.keys() : []);
+      draft.add(overview.country);
+      for (const input of countryList.querySelectorAll<HTMLInputElement>("[data-country-code]")) {
+        input.checked = draft.has(input.value);
+      }
+      counter();
+    }
   });
   return{render};
 }

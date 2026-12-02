@@ -12,7 +12,7 @@ type Options = {
   root: HTMLElement; t: (key: TextKey) => string;
   formatNumber: (value: number) => string; formatCalendar: (value: number) => string;
   countryName: (code: string) => string; countryFlag: (code: string) => string;
-  onCountries: (countries: string[]) => void; onChange: () => void;
+  onCountries: (countries: string[]) => void | Promise<void>; onChange: () => void;
 };
 
 /** One supported hierarchy, with shared expansion and independent country filtering. */
@@ -48,11 +48,21 @@ export function createBranchCountryTree({ root, t, formatNumber: n, formatCalend
     const pending = root.querySelector<HTMLElement>("[data-branch-country-pending]");
     if (pending) pending.hidden = !changed || !draft.size;
   });
-  root.addEventListener("click", event => {
+  root.addEventListener("click", async event => {
     if (!profile) return;
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-branch-country-apply], [data-evidence-tree-toggle], [data-evidence-tree-more], [data-evidence-tree-page], [data-tree-country], [data-tree-country-reset]");
     if (!button) return;
-    if (button.hasAttribute("data-branch-country-apply")) { if (draft.size) { offset = treeScrollLeft = 0; onCountries([...draft]); } return; }
+    if (button.hasAttribute("data-branch-country-apply")) {
+      if (!draft.size) return;
+      const restoreFocus = document.activeElement === button;
+      const branch = profile.node.id;
+      offset = treeScrollLeft = 0;
+      await onCountries([...draft]);
+      if (restoreFocus && document.activeElement === document.body && profile?.node.id === branch) {
+        root.querySelector<HTMLElement>(".branch-country-filter-drawer > summary")?.focus({ preventScroll: true });
+      }
+      return;
+    }
     if (button.dataset.treeCountry || button.hasAttribute("data-tree-country-reset")) {
       const all = [...profile.countryCounts.keys()];
       const next = new Set(all.every(code => countries.includes(code)) ? [] : countries);
@@ -61,7 +71,7 @@ export function createBranchCountryTree({ root, t, formatNumber: n, formatCalend
       else next.clear();
       offset = treeScrollLeft = 0;
       const selected = next.size ? [...next] : all, current = profile;
-      render(current, selected); onCountries(selected); return;
+      render(current, selected); void onCountries(selected); return;
     }
     const id = button.dataset.evidenceTreeToggle;
     if (id) { const toggles = query.trim() ? searchClosed : opened; if (toggles.has(id)) toggles.delete(id); else toggles.add(id); }

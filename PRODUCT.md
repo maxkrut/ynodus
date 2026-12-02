@@ -262,7 +262,10 @@ restores the original date.
 Do not replace results with redundant large sample/row/result metric tiles.
 At 390 px, direct links to results precede secondary timeline context and include
 the Crossing heading when enabled. The keyboard can skip the chart to results.
-Show an index load failure and retry above the query controls. Supported
+Show index progress, failure and retry in the active research workspace. Place
+the time workspace's load failure above the query controls. Retry preserves the
+current route and submitted profile lookup. Show empty evidence after a
+successful index load. Supported
 widths have no document-level horizontal overflow or overlapping controls; focus
 and hover must not change geometry. Mobile recovery, country disclosure/remove/
 bulk actions, dialog close and profile/evidence controls have ≥44 px hit areas.

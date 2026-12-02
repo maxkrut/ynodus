@@ -3,8 +3,7 @@ import type { Locale, ResearchView, SliceMode } from "../shared/types";
 import type { AppElements } from "./elements";
 import type { TextKey } from "./i18n";
 import type { AppState } from "./state";
-import { createResearchMarkup, EVIDENCE_REVEAL_INCREMENT, TREE_REVEAL_INCREMENT,
-  type EvidenceRevealKind } from "./research-markup";
+import { createResearchMarkup, EVIDENCE_REVEAL_INCREMENT, TREE_REVEAL_INCREMENT, type EvidenceRevealKind } from "./research-markup";
 import type { WorkerClient } from "./worker-client";
 import { createProfileLookup } from "./profile-lookup";
 import { createCountryOverviewTree } from "./country-overview-tree";
@@ -16,6 +15,7 @@ import { sameHistoryRoute, type ResultDetailScope, type ResearchHistoryRoute, ty
 import { resultDetailActive, resultDetailScope, renderResultDetailChrome } from "./result-detail";
 import { createResearchNavigation } from "./research-navigation";
 import { captureNavigationSnapshot, applyNavigationSnapshot, restoreNavigationInputs } from "./navigation-snapshot";
+import { placeIndexStatus } from "./status-view";
 
 export type { EvidenceRevealKind } from "./research-markup";
 type ResearchControllerOptions = {
@@ -87,11 +87,11 @@ export function createResearchController(options: ResearchControllerOptions): Re
     onCountries: countries => { countries = [...new Set(countries)].sort();
       const route = routeForCurrentState();
       if (route.view !== "country") return;
-      const country = route.country && countries.includes(route.country) ? route.country : countries[0];
+      const country = route.country && countries.includes(route.country) ? route.country : countries[0] ?? route.country;
+      navigation.revise({ ...route, country, countries });
       if (country && country !== route.country && route.anchorId) {
-        void loadCountryEvidence(country, route.anchorId, "replace", countries); return;
+        return loadCountryEvidence(country, route.anchorId, "none", countries);
       }
-      navigation.revise({ ...route, countries });
       state.countryEvidenceCountries = countries;
       render();
     },
@@ -269,10 +269,9 @@ export function createResearchController(options: ResearchControllerOptions): Re
       const inactive = state.researchView !== view;
       panel.hidden = inactive;
       panel.inert = inactive;
-      if (typeof panel.setAttribute === "function" && typeof panel.removeAttribute === "function") {
-        if (inactive) panel.setAttribute("aria-hidden", "true");
-        else panel.removeAttribute("aria-hidden");
-      }
+      if (inactive) panel.setAttribute?.("aria-hidden", "true");
+      else panel.removeAttribute?.("aria-hidden");
+      if (!inactive && !state.index) placeIndexStatus(panel, elements.emptyState, !!state.loadErrorDetail);
     }
 
     elements.researchViewButtons.forEach((button) => {
@@ -313,13 +312,13 @@ export function createResearchController(options: ResearchControllerOptions): Re
     state.researchError = null;
     if (route.view === "profile" && !route.clade) { state.profile = null; state.resultDetail = null; }
     if (route.view === "country-overview" && !route.country) state.countryOverview = null;
-    if (route.view === "profile" && route.clade) {
+    if (state.index && route.view === "profile" && route.clade) {
       if (!sameHistoryRoute({ view: "profile", clade: state.profile?.node.id ?? null,
         detail: state.resultDetail ?? undefined }, route)) {
         await loadProfile(route.clade, "none", route.detail);
         return;
       }
-    } else if (route.view === "country" && route.country && route.anchorId) {
+    } else if (state.index && route.view === "country" && route.country && route.anchorId) {
       state.countryEvidenceParentView = route.parentView ?? "profile";
       if (
         state.countryEvidence?.country !== route.country
@@ -329,12 +328,13 @@ export function createResearchController(options: ResearchControllerOptions): Re
         return;
       }
       state.countryEvidenceCountries = route.countries ?? [route.country];
-    } else if (route.view === "country-overview" && route.country) {
+    } else if (state.index && route.view === "country-overview" && route.country) {
       if (!sameHistoryRoute({ view:"country-overview", country:state.countryOverview?.country??null, countries:state.countryOverview?.countries },route)) {
         await loadCountryOverview(route.country, "none", route.countries);
         return;
       }
     }
+    if (!state.index && route.view === "profile") state.resultDetail = route.detail ?? null;
     state.researchView = route.view;
     render();
   }
@@ -357,7 +357,7 @@ export function createResearchController(options: ResearchControllerOptions): Re
 
   function routeForCurrentState(): ResearchHistoryRoute { return routeForView(state.researchView); }
   function renderProfile(): void {
-    if (state.researchView !== "profile") {
+    if (state.researchView !== "profile" || !state.index) {
       elements.profileContent.replaceChildren();
       return;
     }
@@ -374,7 +374,7 @@ export function createResearchController(options: ResearchControllerOptions): Re
   }
 
   function renderCountryEvidence(): void {
-    if (state.researchView !== "country") {
+    if (state.researchView !== "country" || !state.index) {
       elements.countryEvidenceContent.replaceChildren();
       return;
     }

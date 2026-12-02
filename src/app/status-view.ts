@@ -28,3 +28,8 @@ export function renderLiveStatusState(
 export function setEmptyMessage(message: string): void {
   byId("empty-state").innerHTML = `<div class="empty-title">${escapeHtml(message)}</div>`;
 }
+
+export function placeIndexStatus(workspace: HTMLElement, status: HTMLElement, failed: boolean): void {
+  const anchor = workspace.querySelector?.(failed ? ".query-zone, .research-workspace-heading" : "#results, .research-workspace-heading");
+  if (anchor && anchor.previousElementSibling !== status) anchor.before(status);
+}
