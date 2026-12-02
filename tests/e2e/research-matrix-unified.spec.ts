@@ -54,7 +54,17 @@ for(const width of [390,1440]) test(`unified matrix, parent and union comparison
     if(lang==='ru')await picker(page).screenshot({path:`output/research-unified-2026-10-23/country-picker-${width}.png`});
     await expect(picker(page).locator('[data-country-code="RUS"]')).toBeDisabled();
     await expect(picker(page).locator('[data-country-code="RUS"]')).toBeChecked();
-    await picker(page).locator('[data-country-code="POL"]').check();
+    const polish = picker(page).locator('[data-country-code="POL"]');
+    await polish.check();
+    const selectedLabel = lang === 'ru' ? 'Выбрано: 2 страны' : 'Selected: 2 countries';
+    await expect(picker(page).locator('[data-comparison-count]')).toHaveText(selectedLabel);
+    await expect(picker(page).locator('[data-country-selection-count]')).toHaveText(selectedLabel);
+    await expect(polish).toBeFocused();
+    if (width === 390) {
+      for (const close of await picker(page).locator('[data-comparison-close]').all()) {
+        expect((await close.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      }
+    }
     await picker(page).locator('footer [data-comparison-close]').click();
     await expect(total(page)).toHaveText('7');
     await add(page,'POL');
@@ -152,12 +162,14 @@ test('comparison preserves separate source roots and sample-type counts',async({
   await expect(picker(page).locator('[data-country-code="RUS"]')).toBeChecked();
   await expect(picker(page).locator('[data-country-code="POL"]')).toBeChecked();
   await expect(picker(page).locator('[data-country-code="FRA"]')).not.toBeChecked();
+  await expect(picker(page).locator('[data-country-selection-count]')).toHaveText('Выбрано: 2 страны');
   await page.keyboard.press('Escape');
   await expect(picker(page)).not.toBeVisible();
   await expect(total(page)).toHaveText('5');
   await page.locator('.country-comparison-open').click();
   await picker(page).locator('[data-comparison-search]').fill('FRA');
   await expect(picker(page).locator('[data-country-code]')).toHaveCount(1);
+  await expect(picker(page).locator('[data-country-selection-count]')).toHaveText('Выбрано: 2 страны');
   await page.keyboard.press('Escape');
 });
 

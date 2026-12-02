@@ -42,6 +42,10 @@ for (const [locale, width] of [['ru', 1440], ['en', 390]] as const) {
       const download = await event;
       const records = parseCsv(await readFile((await download.path())!, 'utf8'));
       const csvFormed = records.filter(row => row.result_mode === 'formed');
+      const csvCrossing = records.length - csvFormed.length;
+      await expect(page.locator('#result-export-counts')).toHaveText(locale === 'ru'
+        ? `Ветви — ${expectedFormed} · Переходы — ${csvCrossing}`
+        : `Branches — ${expectedFormed} · Transitions — ${csvCrossing}`);
       expect(csvFormed).toHaveLength(expectedFormed);
       for (const [mode, rows] of [['formed', formed], ['crossing', crossing]] as const) {
         const ui = (await rows.locator('.table-branch-identity').allTextContents())

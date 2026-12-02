@@ -1,7 +1,7 @@
 import { downloadResultsCsv } from "./export-csv";
 import type { AppEventBindings } from "./event-bindings";
 import { restoreDialogFocus, trapDialogTab } from "./dialog-focus";
-import { filterRowsByMacroGroup } from "./result-filter";
+import { filteredResultSets } from "./result-filter";
 import { compareRowsByTableSort, tableSortForMode } from "../results/sorting";
 import { saveLocalePreference } from "./locale-preference";
 
@@ -12,26 +12,25 @@ export function bindCoreActions({
   subcladeUrl,
 }: AppEventBindings): void {
   const { exportButton } = elements;
-  document.getElementById("query-results-jump")?.addEventListener("click", () => {
-    elements.resultsRoot.scrollIntoView({ block: "start" });
-    document.getElementById("result-title")?.focus({ preventScroll: true });
+  document.querySelectorAll<HTMLButtonElement>("[data-jump-to-result]").forEach((button) => {
+    button.addEventListener("click", () => {
+      if (state.analysisBusy || !state.committedQuery) return;
+      const heading = document.getElementById(button.dataset.jumpToResult ?? "");
+      const start = heading?.id === "result-title" ? elements.resultsRoot : heading;
+      start?.scrollIntoView({ block: "start" });
+      heading?.focus({ preventScroll: true });
+    });
   });
   exportButton.addEventListener("click", () => {
     const query = state.committedQuery;
-    if (
-      state.analysisBusy
-      || (state.results.length === 0 && state.crossingResults.length === 0)
-      || !query
-    ) return;
+    if (state.analysisBusy || !query) return;
+    const { formedRows, crossingRows } = filteredResultSets(state);
+    if (formedRows.length === 0 && crossingRows.length === 0) return;
     const formedSort = tableSortForMode(state.tableSort, "formed");
     const crossingSort = tableSortForMode(state.crossingTableSort, "crossing");
     downloadResultsCsv({
-      formedRows: filterRowsByMacroGroup(state.results, state.resultMacroGroup)
-        .sort((a, b) => compareRowsByTableSort(a, b, formedSort)),
-      crossingRows: query.includeCrossing
-        ? filterRowsByMacroGroup(state.crossingResults, state.crossingMacroGroup)
-          .sort((a, b) => compareRowsByTableSort(a, b, crossingSort))
-        : [],
+      formedRows: formedRows.sort((a, b) => compareRowsByTableSort(a, b, formedSort)),
+      crossingRows: crossingRows.sort((a, b) => compareRowsByTableSort(a, b, crossingSort)),
       selectedCountries: query.selectedCountries,
       presenceMode: query.presenceMode,
       minResultSamples: query.minResultSamples,

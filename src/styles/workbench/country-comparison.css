@@ -31,8 +31,8 @@
   .country-comparison-chip button { min-width: 44px; min-height: 44px; }
   .country-comparison-open, .research-up-button { min-height: 44px; }
   .profile-compact-control:has(#overview-sample-scope), .country-compact-header .profile-compact-control:has([data-country-tree-filter]) { flex: 1 1 130px; width: auto; }
-  .country-comparison-dialog :is(button,input,select) { min-height: 44px; }
-  .country-comparison-dialog > header > button { min-width: 44px; }
+  .country-comparison-dialog :is(button,input,select) { min-height: calc(44px / var(--content-scale)); }
+  .country-comparison-dialog > header > button { min-width: calc(44px / var(--content-scale)); min-height: calc(44px / var(--content-scale)); }
   .country-comparison-tools { grid-template-columns: minmax(0,1fr); padding: 8px 10px; }
   .country-comparison-dialog > header, .country-comparison-dialog > footer, .country-comparison-dialog [data-comparison-list] { padding-inline: 10px; }
   .country-comparison-dialog > footer { flex-wrap: wrap; }

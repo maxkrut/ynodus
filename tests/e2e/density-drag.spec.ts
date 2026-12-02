@@ -55,3 +55,65 @@ for (const width of [390, 1440]) {
     }
   });
 }
+
+test.describe("touch gestures on the date axis", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test("vertical scrolling keeps the query while horizontal drag and tap can change it", async ({ page, browserName }) => {
+    test.skip(browserName !== "chromium", "CDP delivers browser-native multi-step touch gestures.");
+    await page.route("**/data/hras-index.json", route => route.fulfill({ json: layoutFixture() }));
+    await page.goto(layoutQuery);
+    const exportButton = page.locator("#export-csv");
+    const targetYear = page.locator("#target-year");
+    const axis = page.locator(".time-axis-pointer");
+    await expect(exportButton).toBeEnabled();
+    const originalUrl = page.url();
+    const originalYear = await targetYear.inputValue();
+    const originalOutlines = await page.locator(".density-result-range").count();
+    const originalResults = await page.locator("#result-count").textContent();
+    const centerAxis = async () => {
+      await axis.evaluate(element => element.scrollIntoView({ block: "center" }));
+      const box = (await axis.boundingBox())!;
+      return { x: box.x + box.width * .42, y: box.y + box.height / 2 };
+    };
+    const cdp = await page.context().newCDPSession(page);
+    const sendTouch = (type: "touchStart" | "touchMove" | "touchEnd" | "touchCancel", point?: { x: number; y: number }) =>
+      cdp.send("Input.dispatchTouchEvent", { type, touchPoints: point ? [point] : [] });
+    try {
+      const start = await centerAxis();
+      const scrollStart = await page.evaluate(() => scrollY);
+      await sendTouch("touchStart", start);
+      for (let distance = 14; distance <= 112; distance += 14) {
+        await sendTouch("touchMove", { x: start.x, y: start.y - distance });
+      }
+      await sendTouch("touchEnd");
+      await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(scrollStart + 60);
+      await expect(targetYear).toHaveValue(originalYear);
+      await expect(page).toHaveURL(originalUrl);
+      await expect(page.locator("#result-count")).toHaveText(originalResults!);
+      await expect(page.locator(".density-result-range")).toHaveCount(originalOutlines);
+      await expect(exportButton).toBeEnabled();
+
+      const horizontalStart = await centerAxis();
+      const horizontalEnd = { x: horizontalStart.x + 65, y: horizontalStart.y };
+      await sendTouch("touchStart", horizontalStart);
+      await sendTouch("touchMove", horizontalEnd);
+      await expect(exportButton).toBeDisabled();
+      await sendTouch("touchCancel");
+      await expect(targetYear).toHaveValue(originalYear);
+      await expect(page).toHaveURL(originalUrl);
+      await expect(exportButton).toBeEnabled();
+
+      await sendTouch("touchStart", horizontalStart);
+      await sendTouch("touchMove", horizontalEnd);
+      await sendTouch("touchEnd");
+      await expect(page).not.toHaveURL(originalUrl);
+      const dragUrl = page.url();
+      const tapPoint = await centerAxis();
+      await page.touchscreen.tap(tapPoint.x, tapPoint.y);
+      await expect(page).not.toHaveURL(dragUrl);
+    } finally {
+      await cdp.detach();
+    }
+  });
+});

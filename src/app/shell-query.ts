@@ -20,7 +20,7 @@ export function renderQueryPanel(t: (key: TextKey) => string): string {
       <div class="query-inline-field query-target-field" id="query-target-control">
         <div class="annotated-label"><label for="target-year" data-i18n="target">${t("target")}</label>${renderAnnotation("date", t)}</div>
         <div class="query-inline-value mockup-target-date-control">
-          <input id="target-year" type="number" required value="${DEFAULT_TARGET_YEAR}" min="1" max="${MAX_QUERY_YBP}" step="1" inputmode="numeric" aria-label="${t("year")}" data-i18n-aria-label="year" data-i18n-tooltip="tooltipTargetYear" />
+          <input id="target-year" type="number" required value="${DEFAULT_TARGET_YEAR}" min="1" max="${MAX_QUERY_YBP}" step="1" inputmode="numeric" data-i18n-tooltip="tooltipTargetYear" />
           <button id="target-era" class="query-value-switch" type="button" role="switch" value="${DEFAULT_TARGET_ERA}" aria-checked="${DEFAULT_TARGET_ERA === "CE"}" aria-labelledby="target-era-label target-era-current" data-i18n-tooltip="tooltipTargetEra">
             <span id="target-era-label" class="visually-hidden" data-i18n="era">${t("era")}</span><span class="query-switch-option" data-era="BCE" data-i18n="eraBceShort">${t("eraBceShort")}</span><span class="query-switch-option" data-era="CE" data-i18n="eraCeShort">${t("eraCeShort")}</span><span id="target-era-current" class="visually-hidden">${t("eraBceShort")}</span>
           </button>
@@ -65,11 +65,14 @@ export function renderQueryPanel(t: (key: TextKey) => string): string {
       </div>`;
   return `<section class="query-zone query-bar" aria-labelledby="query-zone-title">
     <h2 id="query-zone-title" class="visually-hidden" tabindex="-1" data-i18n="timeQuestion">${t("timeQuestion")}</h2>
+    <nav class="query-result-links" aria-label="${t("results")}" data-i18n-aria-label="results">
+      <button id="query-results-jump" class="query-results-jump" type="button" disabled aria-controls="result-title" data-jump-to-result="result-title"><span id="query-result-summary" hidden><strong id="query-result-count"></strong><small id="query-result-date"></small></span><span class="query-results-jump-action"><span class="query-results-jump-fallback" data-i18n="goToTimeResults">${t("goToTimeResults")}</span><span aria-hidden="true">↓</span></span></button>
+      <button id="query-crossing-jump" class="query-results-jump" type="button" disabled hidden aria-controls="crossing-result-title" data-jump-to-result="crossing-result-title"><span class="query-results-jump-action"><span data-i18n="goToCrossingResults">${t("goToCrossingResults")}</span><strong id="query-crossing-count"></strong><span aria-hidden="true">↓</span></span></button>
+    </nav>
     <div class="query-parameters" aria-label="${t("timeMatchQuery")}" data-i18n-aria-label="timeMatchQuery">
 ${countries}${samples}${time}${density}${minimum}${presence}${crossing}
 </div>
 <div id="country-minimum-reset-note" class="query-adjustment-note" role="status" aria-atomic="true" hidden><p data-minimum-offer-copy></p><button type="button" class="small-button" data-accept-country-minimum data-i18n="countryMinimumAccept">${t("countryMinimumAccept")}</button></div>
-    <button id="query-results-jump" class="query-results-jump" type="button" disabled aria-controls="results"><span id="query-result-summary" hidden><strong id="query-result-count"></strong><small id="query-result-date"></small></span><span class="query-results-jump-action"><span data-i18n="goToTimeResults">${t("goToTimeResults")}</span><span aria-hidden="true">↓</span></span></button>
   </section>`;
 }
 

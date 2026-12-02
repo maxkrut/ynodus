@@ -46,6 +46,7 @@ export function createAppLifecycle(options: AppLifecycleOptions) {
 
     if (state.loading) return;
 
+    placeLoadStatus(false);
     setLoading(true);
     invalidateAnalysisRequests();
     state.results = [];
@@ -63,7 +64,6 @@ export function createAppLifecycle(options: AppLifecycleOptions) {
     exportButton.disabled = true;
     state.loadErrorDetail = null;
     options.renderTarget?.();
-    options.emptyState.setAttribute("role", "status");
 
     try {
       const response = await workerClient.request({ type: "load", url: dataUrl, sampleScope: readSampleScope() });
@@ -120,7 +120,7 @@ export function createAppLifecycle(options: AppLifecycleOptions) {
     if (!detail) return;
     const errorMessage = runtimeErrorSummary(detail, options.t, "load");
     options.resultsRoot.hidden = true;
-    options.emptyState.setAttribute("role", "alert");
+    placeLoadStatus(true);
     options.emptyState.hidden = false;
     options.emptyState.innerHTML = `
       <div class="empty-content">
@@ -137,6 +137,14 @@ export function createAppLifecycle(options: AppLifecycleOptions) {
         (event.currentTarget as HTMLButtonElement).disabled = true;
         void loadIndex();
       });
+  }
+
+  function placeLoadStatus(failed: boolean): void {
+    const { emptyState, resultsRoot } = options;
+    const anchor = failed ? resultsRoot.closest("#time-workspace")?.querySelector(".query-zone") : resultsRoot;
+    if (anchor && anchor.previousElementSibling !== emptyState) anchor.before(emptyState);
+    emptyState.setAttribute("role", failed ? "alert" : "status");
+    emptyState.setAttribute("aria-live", failed ? "assertive" : "polite");
   }
 
   return {

@@ -5,10 +5,13 @@
 .result-macro-filter { display: grid; gap: 2px; color: var(--muted); font-size: 10px; }
 .result-macro-filter select { min-width: 144px; min-height: 30px; padding: 3px 26px 3px 8px; font-size: 11px; }
 .mockup-table-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
-.mockup-table-title > strong, .mockup-table-title > .annotated-heading > strong { font-weight: 650; font-size: 17px; letter-spacing: -.02em; }
+.mockup-table-title h3 { margin: 0; font-weight: 650; font-size: 17px; letter-spacing: -.02em; }
 .mockup-table-title > span { font-size: 13px; font-weight: 650; background: var(--tint); color: var(--accent-dark); padding: 1px 7px; border-radius: 4px; }
 .mockup-table-title > em { font-size: 11px; font-style: normal; color: var(--muted); }
-#export-csv { min-height: 30px; padding: 4px 8px; font-size: 11px; white-space: nowrap; }
+.result-export { grid-column: 1 / -1; display: flex; justify-content: flex-end; align-items: center; gap: 6px 12px; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+#result-export-summary { display: flex; flex-wrap: wrap; gap: 1px 8px; min-width: 0; font-size: 14px; color: var(--muted); line-height: 1.4; }
+#result-export-counts { color: var(--text); font-weight: 600; }
+#export-csv { flex: none; min-height: 34px; padding: 4px 8px; font-size: 14px; white-space: nowrap; }
 #export-csv svg { width: 14px; height: 14px; }
 .table-wrap { min-width: 0; --table-cell-inset: 10px; --table-support-inset: 20px; }
 .table-wrap table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 14px; }

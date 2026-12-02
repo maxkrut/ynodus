@@ -5,17 +5,24 @@ import { renderAnnotation } from "./annotation-markup";
 export function renderResultsWorkspace(t: (key: TextKey) => string): string {
   return `
       <section class="results-zone app-zone" aria-labelledby="results-zone-title">
-        <header class="zone-heading zone-heading-inline">
+        <header class="zone-heading zone-heading-inline visually-hidden">
           <h2 id="results-zone-title" data-i18n="results">${t("results")}</h2>
         </header>
       <div id="empty-state" class="empty-state" role="status" aria-live="polite" aria-atomic="true"><div class="empty-title">${t("emptyLoad")}</div></div>
 
       <div id="results" class="results" hidden>
           <strong id="live-status" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-busy="false" data-i18n="liveStatus">${t("liveStatus")}</strong>
+        <div class="result-export">
+          <p id="result-export-summary">
+            <span data-i18n="csvScope">${t("csvScope")}</span>
+            <strong id="result-export-counts"></strong>
+          </p>
+          <button id="export-csv" type="button" disabled data-tooltip="${t("tooltipExportCsv")}" data-i18n-tooltip="tooltipExportCsv" title="${t("downloadCsv")}" aria-describedby="result-export-summary">${downloadIconSvg()} <span data-i18n="downloadCsv">${t("downloadCsv")}</span></button>
+        </div>
         <section class="result-set-section formed-result-set" aria-labelledby="result-title">
         <div class="mockup-table-toolbar">
           <div class="mockup-table-title">
-            <div class="annotated-heading"><strong id="result-title" tabindex="-1" data-i18n="resultSet">${t("resultSet")}</strong>${renderAnnotation("formed", t)}</div><span id="result-count">0</span><span id="result-query" class="result-query"></span><em id="result-range" tabindex="-1">${t("showingZeroResults")}</em>
+            <div class="annotated-heading"><h3 id="result-title" tabindex="-1" data-i18n="foundBranches">${t("foundBranches")}</h3>${renderAnnotation("formed", t)}</div><span id="result-count">0</span><span id="result-query" class="result-query"></span><em id="result-range" tabindex="-1">${t("showingZeroResults")}</em>
           </div>
           <div class="mockup-table-actions">
             <label id="result-macrogroup-control" class="result-macro-filter" hidden>
@@ -24,7 +31,6 @@ export function renderResultsWorkspace(t: (key: TextKey) => string): string {
                 <option value="" data-i18n="allMacroGroups">${t("allMacroGroups")}</option>
               </select>
             </label>
-            <button id="export-csv" type="button" disabled data-tooltip="${t("tooltipExportCsv")}" data-i18n-tooltip="tooltipExportCsv" title="${t("downloadCsv")}" aria-label="${t("downloadCsv")}">${downloadIconSvg()} <span data-i18n="downloadCsv">${t("downloadCsv")}</span></button>
           </div>
         </div>
         <p class="result-reading-line"><strong id="result-subclades-in-window" hidden></strong> <span data-i18n="analysisScopeNote">${t("analysisScopeNote")}</span></p>
@@ -46,7 +52,7 @@ export function renderResultsWorkspace(t: (key: TextKey) => string): string {
         <section id="crossing-results-section" class="result-set-section crossing-result-set" aria-labelledby="crossing-result-title" hidden>
           <div class="mockup-table-toolbar">
             <div class="mockup-table-title">
-              <div class="annotated-heading"><strong id="crossing-result-title" data-i18n="crossingResults">${t("crossingResults")}</strong>${renderAnnotation("crossing", t)}</div><span id="crossing-result-count">0</span><em id="crossing-result-range" tabindex="-1">${t("showingZeroCrossingResults")}</em>
+              <div class="annotated-heading"><h3 id="crossing-result-title" tabindex="-1" data-i18n="crossingResults">${t("crossingResults")}</h3>${renderAnnotation("crossing", t)}</div><span id="crossing-result-count">0</span><em id="crossing-result-range" tabindex="-1">${t("showingZeroCrossingResults")}</em>
             </div>
             <div class="mockup-table-actions">
               <label id="crossing-macrogroup-control" class="result-macro-filter" hidden>

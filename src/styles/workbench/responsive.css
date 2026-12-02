@@ -70,13 +70,13 @@
 
   .timeline-zone { padding: 4px 0 2px; margin-bottom: 4px; }
   .zone-heading-inline { margin-bottom: 6px; }
-  .timeline-density-legend { gap: 9px; font-size: 10px; }
+  .timeline-density-legend { gap: 9px; }
   .time-axis { padding-top: 36px; }
   .time-axis-track { top: 26px; }
   .time-axis-target { top: 20px; }
   .time-axis-hit-window { top: 18px; }
   .time-axis-zero { top: 19px; }
-  .time-axis-input { top: 6px; }
+  .time-axis-input, .time-axis-pointer { top: 6px; }
   .time-axis-labels { top: 39px; }
   .axis-target { top: -38px; }
   .time-axis-scale-note { height: 14px; margin-top: 17px; }
@@ -85,21 +85,12 @@
   .time-axis-periods { margin-top: 3px; }
   .time-axis-density-summary { margin-top: 4px; line-height: 1.3; }
 
-  .results {
-    display: grid;
-    grid-template-columns: 300px minmax(0, 1fr);
-    align-items: center;
-    gap: 0 16px;
-  }
-  .result-reading-line { grid-column: 2; min-width: 0; padding-bottom: 3px; font-size: 11px; line-height: 1.3; }
-  .formed-result-set, .crossing-result-set { grid-column: 1 / -1; }
-  .result-reading-line { grid-column: 2; min-width: 0; padding-bottom: 3px; font-size: 11px; line-height: 1.3; }
-  .mockup-table-toolbar, .table-wrap, .crossing-result-set { grid-column: 1 / -1; }
+  .result-reading-line { min-width: 0; padding-bottom: 3px; font-size: 11px; line-height: 1.3; }
   .mockup-table-toolbar { padding: 3px 0; }
   .mockup-table-actions { align-items: center; }
   .result-macro-filter { display: flex; align-items: center; gap: 6px; }
   .result-macro-filter select { min-height: 28px; }
-  .mockup-table-title > strong, .mockup-table-title > .annotated-heading > strong { font-size: 16px; }
+  .mockup-table-title h3 { font-size: 16px; }
   .table-wrap { --table-cell-inset: 7px; }
   .table-wrap th { padding-block: 3px; font-size: 11px; line-height: 1.25; }
   .table-wrap th:nth-child(2) { width: 360px; }
@@ -163,10 +154,9 @@
   .workspace { display: flex; flex-direction: column; }
   .results-zone { padding-top: 0; }
   .timeline-zone { margin: 0 0 18px; padding-top: 18px; }
-  .timeline-density-legend { flex-wrap: wrap; margin-left: 0; gap: 6px; font-size: 10px; }
+  .timeline-density-legend { flex-wrap: wrap; margin-left: 0; gap: 6px; }
   .period-guide-caveat { max-width: none; }
   .time-axis-periods { --period-base-height: 34px; }
-  .time-axis-labels { font-size: 8px; }
   .axis-bce-mid { display: block; }
   .time-axis-labels .axis-zero { display: none; }
   .time-axis-scale-note strong { font-size: 8px; }
@@ -176,10 +166,10 @@
   .result-macro-filter { font-size: 9px; }
   .result-macro-filter select { min-width: 118px; max-width: 42vw; min-height: calc(45px / var(--content-scale)); font-size: 12px; }
   .mockup-table-title { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 7px; align-items: baseline; }
-  .mockup-table-title > strong, .mockup-table-title > .annotated-heading > strong { font-size: 15px; }
+  .mockup-table-title h3 { font-size: 15px; }
   .mockup-table-title > .result-query { grid-column: 1 / -1; }
   .mockup-table-title > em { display: block; grid-column: 1 / -1; font-size: 10px; }
-  #export-csv { font-size: 11px; padding: 5px 8px; min-height: calc(45px / var(--content-scale)); }
+  #export-csv { padding: 5px 8px; min-height: calc(45px / var(--content-scale)); }
   .mockup-table-title .annotation-trigger { min-height: calc(33px / var(--content-scale)); min-width: calc(33px / var(--content-scale)); }
   .table-wrap table, .table-wrap tbody { display: block; }
   .table-wrap thead { display: block; border-top: 1px solid var(--line); padding: 4px 0; }

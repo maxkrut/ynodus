@@ -33,6 +33,7 @@ export function renderTimeline(t: (key: TextKey) => string): string {
             <span class="time-axis-log-boundary" aria-hidden="true"></span>
             <span class="time-axis-target"></span>
             <input id="target-slider" class="time-axis-input" type="range" min="0" max="${DEFAULT_SLIDER_MAX_YBP}" step="50" value="${Math.max(0, DEFAULT_SLIDER_MAX_YBP - defaultTargetYbp)}" aria-label="${t("sliceSlider")}" data-i18n-aria-label="sliceSlider" />
+            <span class="time-axis-pointer" aria-hidden="true"></span>
             <div class="time-axis-labels">
               <span class="axis-ce"><span>${YBP_BASE_YEAR}</span> <span data-i18n="eraCeShort">${t("eraCeShort")}</span></span>
               <span id="stat-target" class="axis-target">${DEFAULT_TARGET_YEAR} ${defaultTargetEra}</span>
@@ -42,24 +43,35 @@ export function renderTimeline(t: (key: TextKey) => string): string {
             </div>
             <div class="time-axis-scale-note">
               <span id="axis-log-start" aria-hidden="true">${defaultOldestBce} BCE</span>
-              <button class="scale-note-caption" type="button" data-annotation="log-scale" aria-expanded="false" aria-controls="context-annotation" aria-label="${t("compressedDates")}" data-i18n-aria-label="compressedDates">log</button>
+              <button class="scale-note-caption" type="button" data-annotation="log-scale" aria-expanded="false" aria-controls="context-annotation" aria-label="${t("logScaleLabel")}" data-i18n-aria-label="logScaleLabel">log</button>
               <span id="axis-log-end" aria-hidden="true">${LOG_RANGE_START_BCE} BCE</span>
             </div>
+            <button id="timeline-results-jump" class="timeline-results-jump" type="button" disabled aria-controls="result-title" data-jump-to-result="result-title" data-i18n="skipTimelineForResults">${t("skipTimelineForResults")}</button>
             <div id="target-density" class="time-axis-density" aria-label="${t("densityMap")}" data-i18n-aria-label="densityMap"></div>
             <div class="time-axis-periods" aria-hidden="true">
               ${renderPeriodBandsMarkup(t)}
             </div>
             <div class="timeline-reading-footer"><span class="annotated-label"><span class="density-height-caption" data-i18n="densityHeightShort">${t("densityHeightShort")}</span>${renderAnnotation("density-counts", t)}</span><span data-i18n="densityClickHint">${t("densityClickHint")}</span>${renderPeriodGuide(t)}</div>
             <div id="target-density-summary" class="time-axis-density-summary" data-i18n="densityAwaitingResults">${t("densityAwaitingResults")}</div>
-            <details id="density-interval-details" class="density-interval-details" hidden>
-              <summary><span data-i18n="densityIntervalTitle">${t("densityIntervalTitle")}</span><span id="density-interval-range"></span><span id="density-interval-count" aria-live="polite"></span></summary>
-              <div class="density-interval-body">
-                <label class="density-interval-picker" for="density-interval-picker"><span data-i18n="densityChooseInterval">${t("densityChooseInterval")}</span><select id="density-interval-picker"></select></label>
-                <p id="density-interval-empty" data-i18n="densityIntervalEmpty" hidden>${t("densityIntervalEmpty")}</p>
-                <ul id="density-estimates" class="density-estimates"></ul>
-                <button type="button" class="small-button density-date-action" id="density-interval-more" hidden></button>
+            <div id="density-interval-reader" class="density-interval-reader" hidden>
+              <div class="density-interval-toolbar">
+                <label class="density-interval-picker" for="density-interval-picker"><span data-i18n="densityChooseInterval">${t("densityChooseInterval")}</span><select id="density-interval-picker" aria-describedby="density-interval-count density-interval-rate" disabled></select></label>
+                <div class="density-interval-navigation">
+                  <button type="button" class="small-button" id="density-interval-older" aria-label="${t("densityOlderInterval")}" data-i18n-aria-label="densityOlderInterval" disabled>‹</button>
+                  <button type="button" class="small-button" id="density-interval-younger" aria-label="${t("densityYoungerInterval")}" data-i18n-aria-label="densityYoungerInterval" disabled>›</button>
+                </div>
+                <button type="button" class="small-button density-date-action" id="density-interval-search" hidden></button>
               </div>
-            </details>
+              <details id="density-interval-details" class="density-interval-details">
+                <summary><span data-i18n="densityIntervalTitle">${t("densityIntervalTitle")}</span><span id="density-interval-count" aria-live="polite"></span><span id="density-interval-rate" hidden></span></summary>
+                <div class="density-interval-body">
+                  <p class="density-sample-note" data-i18n="densityNestedSamples">${t("densityNestedSamples")}</p>
+                  <p id="density-interval-empty" data-i18n="densityIntervalEmpty" hidden>${t("densityIntervalEmpty")}</p>
+                  <ul id="density-estimates" class="density-estimates"></ul>
+                  <button type="button" class="small-button density-date-action" id="density-interval-more" hidden></button>
+                </div>
+              </details>
+            </div>
           </div>
         </div>
       </section>

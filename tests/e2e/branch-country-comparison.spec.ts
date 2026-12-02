@@ -39,6 +39,25 @@ test('country comparison retains the same hierarchy, scope, mode and return targ
   expect(errors).toEqual([]);
 });
 
+test('a selected country and its aggregate lead the mobile branch matrix', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.route('**/data/hras-index.json',r=>r.fulfill({json:branchCountriesFixture()}));
+  await page.goto(url.replace('scope=POL,RUS','scope=RUS'));
+  const table = matrix(page);
+  const root = table.locator('[data-tree-node="R-SYN-ROOT"]');
+  await expect(table.locator('thead .matrix-country-heading').first()).toHaveAttribute('data-tree-country','RUS');
+  await expect(root.locator('[data-branch-tree-selected]')).toHaveText('7');
+  expect(await values(page,'R-SYN-ROOT')).toEqual([7,8,5]);
+  const scopeGeometry = await root.evaluate(row => {
+    const pane = row.closest('.tree-sheet-scroll')!.getBoundingClientRect();
+    const selected = row.querySelector('.tree-selected-col')!.getBoundingClientRect();
+    const firstCountry = row.querySelector('.tree-country-cell')!.getBoundingClientRect();
+    return { selectedVisible: selected.right <= pane.right, countryVisible: firstCountry.right <= pane.right };
+  });
+  expect(scopeGeometry).toEqual({selectedVisible:true,countryVisible:true});
+  await expect(page.locator('.branch-matrix-scroll-hint')).toBeVisible();
+});
+
 test('paged branches and countries keep whole-branch totals and ancient subsets', async ({page}) => {
   let data = {...branchCountriesFixture(),ancientCounts:[1,0,1,1,1,0,2]};
   await page.route('**/data/hras-index.json',r=>r.fulfill({json:data}));

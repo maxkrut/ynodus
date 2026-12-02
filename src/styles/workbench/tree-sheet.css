@@ -3,6 +3,7 @@
 #profile-content [data-profile-tree-view] { grid-template-columns: minmax(0,1fr); }
 .profile-explorer > .profile-tree-section { grid-column: 1 / -1; width: 100%; }
 .branch-country-section { display: block; }
+.branch-matrix-scroll-hint { display: none; }
 .profile-tree-search { max-width: 340px; margin-block: 8px; }
 .tree-sheet-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 16px; margin-block: 8px; font-size: 11px; color: var(--muted); }
 .tree-sheet-toolbar > p { flex: 1 1 320px; }
@@ -63,4 +64,7 @@
   .profile-matrix.tree-sheet .tree-sheet-toggle { width: 32px; }
   .branch-country-toolbar .country-tree-search { order: 3; width: 100%; }
   .branch-country-filter-drawer > .branch-country-sidebar { width: min(420px,84vw); }
+}
+@media (max-width: 480px) {
+  .branch-matrix-scroll-hint { display: block; margin: 0 0 5px; font-size: 13px; color: var(--muted); }
 }

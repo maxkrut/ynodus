@@ -52,11 +52,19 @@ for (const { locale, width } of [{ locale: "ru", width: 1440 }, { locale: "en", 
       const summary = details.locator("summary");
       const matches = details.locator("#density-interval-count");
       const composition = details.locator("[data-density-subclade]");
+      const picker = page.locator("#density-interval-picker");
       await expect(mixed).toHaveClass(/has-current-results/);
       const outsideShare = () => mixed.locator(".density-macro-stack i").evaluate((element: HTMLElement) =>
         parseFloat(element.style.getPropertyValue("--density-outside")));
       expect(await outsideShare()).toBeCloseTo(53 / 56 * 100, 6);
       await expect(matches).toContainText(locale === "ru" ? "3 из 56" : "3 of 56");
+      await expect(picker).toBeVisible();
+      await expect(details.locator("#density-interval-rate")).toBeVisible();
+      await expect(page.locator("#density-interval-search")).toHaveAttribute("data-density-date", (await mixed.getAttribute("data-target-ybp"))!);
+      if (width === 390) {
+        expect((await picker.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+        expect((await page.locator("#density-interval-younger").boundingBox())!.width).toBeGreaterThanOrEqual(44);
+      }
       await expect(page.locator("#result-count")).toHaveText("2");
       await expect(page.locator("#result-subclades-in-window")).toContainText("3");
       if (width === 390) await summary.tap();
@@ -65,6 +73,7 @@ for (const { locale, width } of [{ locale: "ru", width: 1440 }, { locale: "en", 
         await summary.press("Enter");
       }
       await expect(composition).toHaveCount(50);
+      await expect(details.locator(".density-sample-note")).toBeVisible();
       await expect(composition.nth(0)).toHaveAttribute("data-density-subclade", "R-SYN-HIT-A");
       await expect(composition.nth(2)).toHaveAttribute("data-density-subclade", "R-SYN-EDGE");
       await expect(composition.locator("[data-in-window='true']")).toHaveCount(3);
@@ -95,9 +104,9 @@ for (const { locale, width } of [{ locale: "ru", width: 1440 }, { locale: "en", 
       await expect(summary).toBeFocused();
       await expect(page).toHaveURL(/target=5000/);
 
-      const picker = details.locator("#density-interval-picker");
       const other = await grid.locator("button[data-target-ybp='5300']").getAttribute("data-density-index");
-      await picker.selectOption(other!);
+      await page.locator("#density-interval-older").click();
+      await expect(picker).toHaveValue(other!);
       await expect(composition).toHaveCount(1);
       await expect(matches).toContainText(locale === "ru" ? "0 из 1" : "0 of 1");
       await expect(page).toHaveURL(/target=5000/);
@@ -111,6 +120,8 @@ for (const { locale, width } of [{ locale: "ru", width: 1440 }, { locale: "en", 
       await windowField.fill("4");
       await windowField.press("Tab");
       await expect(details).toHaveAttribute("aria-busy", "true");
+      await expect(picker).toBeDisabled();
+      await expect(page.locator("#density-interval-search")).toBeHidden();
       await expect(details.locator(".density-interval-body")).toBeHidden();
       await expect(page.locator("#result-subclades-in-window")).toBeHidden();
       await expect(grid).toHaveAttribute("inert", "");

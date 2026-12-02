@@ -2,6 +2,7 @@ import { escapeHtml as h } from "../shared/html";
 import { pluralLabel } from "../shared/plural";
 import { densityMatchSummary, formatDensityCalendar, type DensityBucketSummary } from "./density-bucket-view";
 import { densityIntervalIndex, type DensityInterval } from "./density-intervals";
+import { densityIntervalValue, densityValueLabel } from "./density-measure";
 import type { TargetControlContext } from "./target-controls";
 
 const PAGE_SIZE = 50;
@@ -27,12 +28,16 @@ export function renderDensityIntervalDetails(root?: HTMLDetailsElement | null, v
 }
 
 function createIntervalDetails(root: HTMLDetailsElement) {
+  const reader = root.closest<HTMLElement>("#density-interval-reader")!;
   const toggle = root.querySelector<HTMLElement>("summary")!;
   const count = root.querySelector<HTMLElement>("#density-interval-count")!;
+  const rate = root.querySelector<HTMLElement>("#density-interval-rate")!;
   const body = root.querySelector<HTMLElement>(".density-interval-body")!;
-  const picker = root.querySelector<HTMLSelectElement>("#density-interval-picker")!;
-  const pickerLabel = root.querySelector<HTMLElement>(".density-interval-picker")!;
-  const range = root.querySelector<HTMLElement>("#density-interval-range")!;
+  const picker = reader.querySelector<HTMLSelectElement>("#density-interval-picker")!;
+  const older = reader.querySelector<HTMLButtonElement>("#density-interval-older")!;
+  const younger = reader.querySelector<HTMLButtonElement>("#density-interval-younger")!;
+  const navigation = reader.querySelector<HTMLElement>(".density-interval-navigation")!;
+  const search = reader.querySelector<HTMLButtonElement>("#density-interval-search")!;
   const list = root.querySelector<HTMLUListElement>("#density-estimates")!;
   const noEstimates = root.querySelector<HTMLElement>("#density-interval-empty")!;
   const more = root.querySelector<HTMLButtonElement>("#density-interval-more")!;
@@ -42,16 +47,15 @@ function createIntervalDetails(root: HTMLDetailsElement) {
   let optionMarkup = "";
   let rowMarkup = "";
   let limit = PAGE_SIZE;
+  let available: number[] = [];
+  let position = 0;
 
   root.addEventListener("toggle", () => {
     if (root.open) render();
   });
-  picker.addEventListener("change", () => {
-    if (!view || body.hidden) return;
-    selectedAge = view.intervals[Number(picker.value)].older;
-    limit = PAGE_SIZE;
-    render();
-  });
+  picker.addEventListener("change", () => inspect(Number(picker.value)));
+  older.addEventListener("click", () => inspect(available[position - 1]));
+  younger.addEventListener("click", () => inspect(available[position + 1]));
   more.addEventListener("click", () => {
     if (!view || body.hidden) return;
     limit += PAGE_SIZE;
@@ -60,14 +64,14 @@ function createIntervalDetails(root: HTMLDetailsElement) {
   });
 
   function update(next?: IntervalView): void {
-    if (!next && !view && root.hidden) return;
+    if (!next && !view && reader.hidden) return;
     view = next;
     render();
   }
 
   function render(): void {
     if (!view?.buckets.some(bucket => bucket.uniqueRows.length)) {
-      root.hidden = true;
+      reader.hidden = true;
       root.open = false;
       selectedAge = lastTarget = undefined;
       limit = PAGE_SIZE;
@@ -77,13 +81,15 @@ function createIntervalDetails(root: HTMLDetailsElement) {
     }
     const { buckets, intervals, currentResultIds, context, target } = view;
     const { t, formatNumber } = context;
-    root.hidden = false;
+    reader.hidden = false;
     const pending = context.densityStatus === "pending";
     body.hidden = pending;
     root.setAttribute("aria-busy", String(pending));
     if (pending) {
-      setText(range, "");
       setText(count, t("densityIntervalPending"));
+      picker.disabled = older.disabled = younger.disabled = true;
+      search.hidden = rate.hidden = true;
+      setText(rate, "");
       return;
     }
     if (lastTarget !== target) {
@@ -93,16 +99,29 @@ function createIntervalDetails(root: HTMLDetailsElement) {
     }
     const index = densityIntervalIndex(selectedAge ?? target, intervals);
     const bucket = buckets[index];
-    setText(range, intervalRange(intervals[index], context));
     setText(count, densityMatchSummary(bucket, currentResultIds, context));
-    if (!root.open) return;
+    const showRate = context.densityMeasure === "per1000";
+    const total = context.densityUnit === "parents" ? bucket.parentGroups.length : bucket.uniqueRows.length;
+    rate.hidden = !showRate;
+    setText(rate, showRate ? t("densityIntervalRate").replace("{value}",
+      densityValueLabel(densityIntervalValue(total, intervals[index], "per1000"), "per1000", formatNumber)) : "");
 
-    const available = buckets.flatMap((entry, i) => i === index || entry.uniqueRows.length ? [i] : []);
+    available = buckets.flatMap((entry, i) => i === index || entry.uniqueRows.length ? [i] : []);
+    position = available.indexOf(index);
     const options = available.map(i =>
       `<option value="${i}">${h(intervalRange(intervals[i], context))}</option>`).join("");
     if (optionMarkup !== options) picker.innerHTML = optionMarkup = options;
     picker.value = String(index);
-    pickerLabel.hidden = available.length === 1;
+    picker.disabled = navigation.hidden = available.length === 1;
+    older.disabled = position === 0;
+    younger.disabled = position === available.length - 1;
+    search.hidden = bucket.targetYbp === null || bucket.targetYbp === target;
+    if (!search.hidden && bucket.targetYbp !== null) {
+      search.dataset.densityDate = String(bucket.targetYbp);
+      setText(search, t("densityApplyEstimate").replace("{date}", formatDensityCalendar(bucket.targetYbp, context)));
+    }
+
+    if (!root.open) return;
 
     const rows = [...bucket.uniqueRows].sort((a, b) =>
       Number(currentResultIds.has(b.node.id)) - Number(currentResultIds.has(a.node.id))
@@ -133,6 +152,16 @@ function createIntervalDetails(root: HTMLDetailsElement) {
     noEstimates.hidden = rows.length > 0;
     more.hidden = shown.length >= rows.length;
     setText(more, t("densityMoreEstimates").replace("{count}", formatNumber(Math.min(PAGE_SIZE, rows.length - shown.length))));
+  }
+
+  function inspect(index: number | undefined): void {
+    if (!view || body.hidden || index === undefined || !available.includes(index)) return;
+    const focused = document.activeElement;
+    selectedAge = view.intervals[index].older;
+    limit = PAGE_SIZE;
+    root.open = true;
+    render();
+    if (focused instanceof HTMLButtonElement && focused.disabled) picker.focus({ preventScroll: true });
   }
   return { update };
 }

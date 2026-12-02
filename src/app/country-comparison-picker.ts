@@ -1,7 +1,7 @@
 import type { CountryOverview, Locale, TreeIndexSummary } from "../shared/types";
 import { localizedText, type TextKey } from "./i18n";
 import { escapeHtml as h } from "../shared/html";
-import { renderCountryListHtml, type CountryPanelContext } from "./country-panel";
+import { countrySelectionCountLabel, renderCountryListHtml, type CountryPanelContext } from "./country-panel";
 import { COUNTRY_PRESETS } from "./presets";
 import { availablePresetCountries } from "./query-model";
 
@@ -13,8 +13,14 @@ export function createCountryComparisonPicker(o:Options){
   const selected=()=>overview?.countries??(overview?[overview.country]:[]);
   const context=():CountryPanelContext=>({index:o.index(),locale:o.locale(),t:o.t,countryName:o.countryName,countryFlag:o.countryFlag,formatNumber:o.formatNumber,
     activePreset:null,selectedCountries:draft,countryFilter:filter,localizedText:value=>localizedText(value,o.locale())});
-  function counter(){const count=find("[data-comparison-count]");if(count)count.textContent=`${o.t("selectedCountries")}: ${o.formatNumber(draft.size)}`;
-    const apply=find<HTMLButtonElement>("[data-comparison-apply]");if(apply)apply.disabled=selected().length===draft.size&&selected().every(code=>draft.has(code));}
+  function counter() {
+    const label = countrySelectionCountLabel(context());
+    for (const count of o.root.querySelectorAll("[data-comparison-count], [data-comparison-list] [data-country-selection-count]")) {
+      if (count.textContent !== label) count.textContent = label;
+    }
+    const apply = find<HTMLButtonElement>("[data-comparison-apply]");
+    if (apply) apply.disabled = selected().length === draft.size && selected().every(code => draft.has(code));
+  }
   function list(){const host=find("[data-comparison-list]");if(host)host.innerHTML=renderCountryListHtml(context());
     const primary=find<HTMLInputElement>(`[data-comparison-list] input[value="${overview?.country}"]`);if(primary)primary.disabled=true;counter();}
   function close(){opened=false;find<HTMLDialogElement>("[data-comparison-dialog]")?.close();find("[data-country-comparison-open]")?.focus();}

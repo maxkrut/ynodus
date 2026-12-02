@@ -52,14 +52,14 @@ export function createBranchCountryTree({ root, t, formatNumber: n, formatCalend
     if (!profile) return;
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-branch-country-apply], [data-evidence-tree-toggle], [data-evidence-tree-more], [data-evidence-tree-page], [data-tree-country], [data-tree-country-reset]");
     if (!button) return;
-    if (button.hasAttribute("data-branch-country-apply")) { if (draft.size) { offset = 0; onCountries([...draft]); } return; }
+    if (button.hasAttribute("data-branch-country-apply")) { if (draft.size) { offset = treeScrollLeft = 0; onCountries([...draft]); } return; }
     if (button.dataset.treeCountry || button.hasAttribute("data-tree-country-reset")) {
       const all = [...profile.countryCounts.keys()];
       const next = new Set(all.every(code => countries.includes(code)) ? [] : countries);
       const code = button.dataset.treeCountry;
       if (code) { if (next.has(code)) next.delete(code); else next.add(code); }
       else next.clear();
-      offset = 0;
+      offset = treeScrollLeft = 0;
       const selected = next.size ? [...next] : all, current = profile;
       render(current, selected); onCountries(selected); return;
     }

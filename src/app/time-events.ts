@@ -63,14 +63,16 @@ export function bindTimeControls(bindings: AppEventBindings): void {
     elements.targetSlider.dispatchEvent(new Event("input", { bubbles: true }));
     elements.targetSlider.dispatchEvent(new Event("change", { bubbles: true }));
   });
-  bindHorizontalRangePointer(elements.targetSlider);
+  const slider = elements.targetSlider;
+  const pointerSurface = slider.parentElement?.querySelector<HTMLElement>(".time-axis-pointer");
+  if (pointerSurface) bindHorizontalRangePointer(slider, pointerSurface, bindings);
   elements.targetDensity.addEventListener("click", (event) => {
     jumpToDensityBucket(event.target);
   });
-  const intervalDetails = elements.targetDensity.closest(".timeline-zone")?.querySelector("#density-interval-details");
+  const intervalDetails = elements.targetDensity.closest(".timeline-zone")?.querySelector("#density-interval-reader");
   intervalDetails?.addEventListener("click", event => {
     const button = (event.target as Element).closest<HTMLButtonElement>("button[data-density-date]");
-    if (!button || elements.targetDensity.inert) return;
+    if (!button || button.hidden || button.disabled || elements.targetDensity.inert) return;
     const ybp = Number(button.dataset.densityDate);
     if (!Number.isSafeInteger(ybp) || ybp < 0 || ybp > MAX_QUERY_YBP) return;
     intervalDetails.querySelector("summary")?.focus({ preventScroll: true });
@@ -138,11 +140,24 @@ export function bindTimeControls(bindings: AppEventBindings): void {
   }
 }
 
-function bindHorizontalRangePointer(input: HTMLInputElement): void {
-  let dragging = false;
+function bindHorizontalRangePointer(
+  input: HTMLInputElement,
+  surface: HTMLElement,
+  { elements, targetYbp, setTargetFromYbp, queueAnalysis }: AppEventBindings,
+): void {
+  const touchSlop = 6;
+  let gesture: {
+    id: number;
+    x: number;
+    y: number;
+    originalYbp: number;
+    originalYear: string;
+    direction: "undecided" | "horizontal" | "vertical";
+    previewed: boolean;
+  } | null = null;
 
   const setValueFromPointer = (event: PointerEvent): void => {
-    const bounds = input.getBoundingClientRect();
+    const bounds = surface.getBoundingClientRect();
     const min = Number(input.min);
     const max = Number(input.max);
     const step = Math.max(1, Number(input.step) || 1);
@@ -153,32 +168,66 @@ function bindHorizontalRangePointer(input: HTMLInputElement): void {
     input.value = String(Math.max(min, Math.min(max, min + Math.round((raw - min) / step) * step)));
   };
 
-  input.addEventListener("pointerdown", (event) => {
-    event.preventDefault();
-    dragging = true;
-    input.focus();
-    input.setPointerCapture(event.pointerId);
+  const preview = (event: PointerEvent): void => {
+    if (!gesture) return;
+    const previous = input.value;
     setValueFromPointer(event);
+    if (previous === input.value) return;
+    gesture.previewed = true;
     input.dispatchEvent(new Event("input", { bubbles: true }));
-  });
-  input.addEventListener("pointermove", (event) => {
-    if (!dragging) return;
+  };
+
+  const classifyTouch = (event: PointerEvent): void => {
+    if (!gesture || gesture.direction !== "undecided") return;
+    const dx = Math.abs(event.clientX - gesture.x);
+    const dy = Math.abs(event.clientY - gesture.y);
+    if (Math.max(dx, dy) >= touchSlop) gesture.direction = dx > dy ? "horizontal" : "vertical";
+  };
+
+  surface.addEventListener("pointerdown", (event) => {
+    if (gesture || !event.isPrimary || event.button !== 0 || input.disabled) return;
     event.preventDefault();
-    setValueFromPointer(event);
-    input.dispatchEvent(new Event("input", { bubbles: true }));
+    gesture = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      originalYbp: targetYbp(),
+      originalYear: elements.targetYear.value,
+      direction: event.pointerType === "touch" ? "undecided" : "horizontal",
+      previewed: false,
+    };
+    surface.setPointerCapture(event.pointerId);
+    if (gesture.direction === "horizontal") {
+      input.focus({ preventScroll: true });
+      preview(event);
+    }
   });
-  input.addEventListener("pointerup", (event) => {
-    if (!dragging) return;
+  surface.addEventListener("pointermove", (event) => {
+    if (gesture?.id !== event.pointerId) return;
+    classifyTouch(event);
+    if (gesture.direction === "horizontal") preview(event);
+  });
+  surface.addEventListener("pointerup", (event) => {
+    if (gesture?.id !== event.pointerId) return;
+    classifyTouch(event);
+    const direction = gesture.direction;
+    gesture = null;
+    if (direction === "vertical") return;
+    input.focus({ preventScroll: true });
     setValueFromPointer(event);
-    dragging = false;
-    if (input.hasPointerCapture(event.pointerId)) input.releasePointerCapture(event.pointerId);
     input.dispatchEvent(new Event("change", { bubbles: true }));
   });
-  input.addEventListener("pointercancel", () => {
-    if (!dragging) return;
-    dragging = false;
-    input.dispatchEvent(new Event("change", { bubbles: true }));
-  });
+  const cancel = (event: PointerEvent): void => {
+    if (gesture?.id !== event.pointerId) return;
+    const original = gesture;
+    gesture = null;
+    if (!original.previewed) return;
+    setTargetFromYbp(original.originalYbp);
+    elements.targetYear.value = original.originalYear;
+    queueAnalysis();
+  };
+  surface.addEventListener("pointercancel", cancel);
+  surface.addEventListener("lostpointercapture", cancel);
 }
 
 function bindDeltaStepper(input: HTMLInputElement): void {

@@ -94,6 +94,8 @@ export function assertHeaderAndLanguageContracts(renderAppShell, en) {
     "the surface must read as header, scope/settings, timeline, then results");
   assert.equal([...markup.matchAll(/id="export-csv"/g)].length, 1, "CSV download must have one canonical control");
   assert.doesNotMatch(markup.slice(0, mainStart), /id="export-csv"/, "CSV must not compete with header actions");
+  assert.match(markup.slice(resultsStart), /id="result-export-summary"[\s\S]*id="export-csv"[\s\S]*class="result-set-section formed-result-set"/,
+    "the export control and its scope must be shared by both result sets");
   assert.match(markup, /id="include-crossing"[^>]*type="checkbox"[^>]*aria-describedby="include-crossing-description"/,
     "Crossing must be an optional secondary result set while Formed remains primary");
   assert.doesNotMatch(markup, /name="slice-mode"|data-slice-mode=/,
@@ -164,6 +166,8 @@ export function assertHeaderAndLanguageContracts(renderAppShell, en) {
   assert.ok(timePanelStart >= 0 && timePanelEnd > timePanelStart,
     "the whole committed query must be one readable control row");
   assert.match(timePanelMarkup, /class="query-parameters"[\s\S]*data-i18n-aria-label="timeMatchQuery"/);
+  assert.match(timePanelMarkup, /class="query-result-links"[\s\S]*id="query-results-jump"[\s\S]*id="query-crossing-jump"[\s\S]*class="query-parameters"/,
+    "mobile result navigation must precede the query controls in reading order");
   for (const controlId of ["query-target-control", "query-delta-control", "query-min-control"]) {
     assert.match(timePanelMarkup, new RegExp(`id="${controlId}"[\\s\\S]*?<(?:input|button)`),
       `${controlId} must expose its editable value directly in the query row`);

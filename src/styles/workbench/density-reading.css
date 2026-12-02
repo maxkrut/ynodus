@@ -38,13 +38,17 @@
 .density-legend-current i { background: var(--accent); }
 .density-legend-current .density-outside-key { margin-inline-start: 6px; background: var(--density-context-paint); outline: 1px solid var(--line-strong); outline-offset: -1px; }
 .density-window-fact { font-weight: 600; }
-.density-interval-details { margin-top: 8px; border-top: 1px solid var(--line); }
+.density-interval-reader { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line); font-size: 15px; }
+.density-interval-toolbar, .density-interval-picker, .density-interval-navigation { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.density-interval-picker { min-width: 0; color: var(--muted); }
+.density-interval-picker select { width: auto; min-width: 0; max-width: 100%; font-size: inherit; }
+.density-interval-navigation button { width: 35px; font-size: 19px; }
+.density-interval-toolbar > .density-date-action { font-size: inherit; }
 .density-interval-details summary { width: fit-content; max-width: 100%; padding-block: 7px; cursor: pointer; font-weight: 600; color: var(--accent-dark); }
-#density-interval-range:not(:empty) { margin-inline-start: 8px; color: var(--muted); font-weight: 400; }
 #density-interval-count { margin-inline-start: 8px; color: var(--text); font-weight: 400; }
+#density-interval-rate { margin-inline-start: 8px; color: var(--muted); font-weight: 400; white-space: nowrap; }
 .density-interval-body { padding-block: 4px 10px; max-width: 55em; }
-.density-interval-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 6px; }
-.density-interval-picker select { width: auto; max-width: 100%; }
+.density-sample-note { margin: 0 0 6px; color: var(--muted); }
 .density-estimates, .density-estimates ul { list-style: none; margin: 0; padding: 0; }
 .density-estimates {
   display: grid;
@@ -66,6 +70,10 @@
 .density-estimate-group > .density-date-action { grid-column: 5; justify-self: end; }
 .density-date-action { white-space: nowrap; }
 #density-interval-more { margin-top: 8px; }
+@media (min-width: 1280px) {
+  .density-interval-reader { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; }
+  .density-interval-details[open] { flex: 1 1 100%; }
+}
 @media (max-width: 480px) {
   .density-estimates { grid-template-columns: minmax(0, 1fr) max-content max-content; column-gap: 8px; }
   .density-estimate-date { grid-column: 1 / 3; grid-row: 1; }
@@ -80,8 +88,14 @@
   .density-interval-details summary { min-height: calc(44px / var(--content-scale)); display: block; }
   .density-interval-details summary::before { content: "▸"; margin-inline-end: 5px; }
   .density-interval-details[open] summary::before { content: "▾"; }
-  #density-interval-count { display: block; margin-inline-start: 0; }
-  .density-date-action, .density-interval-picker select { min-height: calc(44px / var(--content-scale)); }
+  #density-interval-count, #density-interval-rate { display: block; margin-inline-start: 0; }
+  .density-date-action, .density-interval-picker select, .density-interval-navigation button { min-height: calc(44px / var(--content-scale)); }
+  .density-interval-navigation button { width: calc(44px / var(--content-scale)); }
+}
+@media (max-width: 480px) {
+  .density-interval-picker { flex: 1 1 247px; display: grid; }
+  .density-interval-picker select { width: 100%; }
+  .density-interval-navigation { align-self: end; }
 }
 @media (forced-colors: active) {
   .timeline-zone { --density-context-paint: repeating-linear-gradient(135deg, CanvasText 0 1px, Canvas 1px 4px); }

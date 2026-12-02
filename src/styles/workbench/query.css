@@ -29,4 +29,3 @@
 .zone-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
 .zone-heading h2 { font-size: 14px; font-weight: 600; letter-spacing: 0; }
 .zone-heading-inline { margin-bottom: 12px; }
-.results-zone > .zone-heading { display: none; }

@@ -15,6 +15,7 @@ export type DensityBucketSummary = {
   uniqueRows: DensityRow[];
   formedLayerCount: number;
   parentGroups: ParentDating[];
+  targetYbp: number | null;
 };
 
 const noMatches = new Set<string>();
@@ -32,7 +33,7 @@ export function renderDensityBucketGrid(
     buckets[bucket].push(row);
   }
 
-  const summaries = buckets.map(bucket => summarizeDensityBucket(bucket, context.densityUnit === "parents"));
+  const summaries = buckets.map((bucket, i) => summarizeDensityBucket(bucket, context.densityUnit === "parents", intervals[i]));
   const measure = context.densityMeasure ?? "count";
   const values = summaries.map((summary, i) => densityIntervalValue(context.densityUnit === "parents" ? summary.parentGroups.length : summary.uniqueRows.length, intervals[i], measure));
   const maximum = Math.max(...values, 0) || 1;
@@ -44,13 +45,11 @@ export function renderDensityBucketGrid(
     const matched = matchingUnits(summary, currentResultIds);
     const resultClass = matched.subclades > 0 ? " has-current-results" : "";
     const className = `${count > 0 ? "context" : "empty"}${resultClass}${edgeClass}${intervals[index].focused ? " density-focused-interval" : ""}`;
-    if (count === 0) {
+    const targetYbp = summary.targetYbp;
+    if (targetYbp === null) {
       if (bucketCount > 256) return "";
       return `<span class="density-cell ${className}" data-density-index="${index}" aria-hidden="true" style="grid-column:${index + 1};grid-row:1;--density-height:${height}%"><span class="density-plot"><span class="density-bar"></span></span></span>`;
     }
-    const targetYbp = densityBucketTargetYbp(
-      summary.uniqueRows, intervals[index],
-    );
     const targetLabel = formatDensityCalendar(targetYbp, context);
     const action = `${context.t("densityJumpToDate")}: ${targetLabel}`;
     const tooltip = densityBucketTooltip(intervals[index], summary, matched, context);
@@ -64,6 +63,7 @@ export function renderDensityBucketGrid(
 function summarizeDensityBucket(
   rows: DensityRow[],
   byParent: boolean,
+  interval: DensityInterval,
 ): DensityBucketSummary {
   const uniqueRows = [...new Map(rows.map((row) => [row.node.id, row])).values()];
   const parentGroups = densityParentGroups(uniqueRows);
@@ -74,6 +74,7 @@ function summarizeDensityBucket(
     uniqueRows,
     parentGroups,
     formedLayerCount: groupDensityFormedLayers(uniqueRows, noMatches).length,
+    targetYbp: uniqueRows.length ? densityBucketTargetYbp(uniqueRows, interval) : null,
   };
 }
 

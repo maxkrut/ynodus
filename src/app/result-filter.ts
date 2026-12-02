@@ -1,5 +1,6 @@
 import type { ResultRow } from "../shared/types";
 import { nodeMacroGroup } from "../shared/haplogroups";
+import type { AppState } from "./state";
 
 export function availableResultMacroGroups(
   rows: readonly ResultRow[],
@@ -14,4 +15,15 @@ export function filterRowsByMacroGroup(
 ): ResultRow[] {
   if (!macroGroup) return [...rows];
   return rows.filter((row) => nodeMacroGroup(row.node) === macroGroup);
+}
+
+export function filteredResultSets(
+  state: Pick<AppState, "results" | "crossingResults" | "committedQuery" | "resultMacroGroup" | "crossingMacroGroup">,
+): { formedRows: ResultRow[]; crossingRows: ResultRow[] } {
+  return {
+    formedRows: filterRowsByMacroGroup(state.results, state.resultMacroGroup),
+    crossingRows: state.committedQuery?.includeCrossing
+      ? filterRowsByMacroGroup(state.crossingResults, state.crossingMacroGroup)
+      : [],
+  };
 }

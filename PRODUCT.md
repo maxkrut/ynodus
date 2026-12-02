@@ -146,7 +146,8 @@ supported level. Its independent multi-country scope accepts nodes supported by
 any chosen country and retains real ancestors. Column filters apply immediately;
 chooser drafts require **Apply**. Reset exposes all countries in that branch.
 Show selected and all-country descendant totals separately, with direct counts
-distinct. Child navigation retains scope; **All countries → profile** is explicit.
+distinct. Put the selected total and selected country columns before other
+countries. Child navigation retains scope; **All countries → profile** is explicit.
 No local action changes the time query. Expansion, search and paging use the same
 matrix and bounds as the profile.
 
@@ -230,8 +231,9 @@ Space selects its stated source estimate and updates target, slider, URL and
 results. The interval disclosure gives the count within the search window and
 the full interval count in the selected chart unit. It provides the complete
 list of subclades with window status and explicit estimate-date actions. Matches
-come first and each status is ordered by date. Selecting an interval to inspect
-is local. Choosing a date applies
+come first and each status is ordered by date. The interval picker and its
+older/newer controls inspect locally. Show the column's destination date on the
+separate search action. Choosing a date applies
 the usual time query with its existing filters and window. Neighbor buttons
 search earlier/later source dates with real Formed matches under the same scope,
 presence, minimum and window, retaining the same dataset-based mandatory countries. Skip empty
@@ -250,12 +252,17 @@ horizontal callouts with leader lines, preserving calendar widths. Reflow after
 font loading, locale and width changes. Interval composition appears after one
 second of pointer hover, closes on bar activation or pointer exit from the bar
 and tooltip, and remains accessible through keyboard focus.
-The interval disclosure is also available by touch and keyboard below the chart.
-It reveals long lists in batches and suspends match status and date actions
+The interval picker and disclosure are available by touch and keyboard below the chart.
+The disclosure reveals long lists in batches and suspends match status and date actions
 during a pending search. An empty window with qualifying dates elsewhere
 uses a distinct message from a selection with no qualifying dated branches.
+A vertical swipe starting on the date axis scrolls the page and keeps the selected
+date. A tap or completed horizontal drag selects a date, and a cancelled drag
+restores the original date.
 Do not replace results with redundant large sample/row/result metric tiles.
-At 390 px, result heading/summary precedes secondary timeline context. Supported
+At 390 px, direct links to results precede secondary timeline context and include
+the Crossing heading when enabled. The keyboard can skip the chart to results.
+Show an index load failure and retry above the query controls. Supported
 widths have no document-level horizontal overflow or overlapping controls; focus
 and hover must not change geometry. Mobile recovery, country disclosure/remove/
 bulk actions, dialog close and profile/evidence controls have ≥44 px hit areas.
@@ -285,7 +292,8 @@ regrouped by macrogroup. Formed/Crossing macrogroup selectors are independent,
 contain only their own full result's groups, hide when redundant, and affect only
 their table/CSV. Show filtered/full counts; reset only a vanished selection.
 Locale/returns preserve both filters; pending disables them. CSV includes both
-complete filtered sets regardless of disclosure, with `macrogroup_filter` and
+complete filtered sets regardless of disclosure. Show each included set's row
+count beside the shared download action. CSV contains `macrogroup_filter` and
 `macrogroup`, primary identity/counts, all Formed event/member paths/links/nested
 counts, spans/deltas, both Crossing endpoints/anomalies, sample scope, countries,
 window, presence/minimum, Crossing option and committed source/app provenance.

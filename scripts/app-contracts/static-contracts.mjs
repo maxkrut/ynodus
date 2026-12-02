@@ -139,8 +139,8 @@ export function assertSharedDialogAndResponsiveContracts() {
   );
   assert.match(css, /\.time-axis\s*\{[^}]*position\s*:\s*relative[^}]*padding-top\s*:\s*42px/is,
     "the production timeline must share one explicit, unclipped geometry across its nested layers");
-  assert.match(css, /\.query-results-jump\s*\{[^}]*order\s*:\s*-1/is,
-    "mobile must present a compact answer summary before controls and timeline context");
+  assert.match(css, /\.query-result-links\s*\{[^}]*display\s*:\s*flex/i,
+    "mobile must present a compact results navigation");
   assert.match(css, /\.annotation-trigger\s*\{[^}]*background\s*:\s*transparent/is,
     "contextual help badges must remain compact beside their subject labels");
   assert.match(css, /\.context-annotation\s*\{[^}]*position\s*:\s*fixed/is,

@@ -4,12 +4,12 @@ import {
   renderTimeTableHead,
   type ResultTableRenderContext,
 } from "../results/table-renderer";
-import type { ResultRow, SliceMode } from "../shared/types";
+import type { SliceMode } from "../shared/types";
 import { formedMemberDates } from "../shared/result-identity";
 import type { AppState } from "./state";
-import { setText } from "./dom";
+import { byId, setText } from "./dom";
 import type { TextKey } from "./i18n";
-import { availableResultMacroGroups, filterRowsByMacroGroup } from "./result-filter";
+import { availableResultMacroGroups, filteredResultSets } from "./result-filter";
 import { MOBILE_RESULT_COUNTRY_CHIP_LIMIT, RESULT_COUNTRY_CHIP_LIMIT, TABLE_INITIAL_ROW_LIMIT } from "./constants";
 
 type ResultsControllerOptions = {
@@ -120,18 +120,18 @@ export function createResultsController(options: ResultsControllerOptions) {
     };
   }
 
-  function renderResultChrome(): void {
-    const jump = document.getElementById("query-results-jump") as HTMLButtonElement | null;
-    if (jump) jump.disabled = Boolean(state.analysisBusy || !state.committedQuery);
+  function renderResultChrome(formedCount: number, crossingCount: number): void {
     const query = resultChromeQuery();
-    if (!state.analysisBusy) renderMacroGroupFilters();
-    const formedRows = filteredRows(state.results);
-    const crossingRows = filteredRows(state.crossingResults, "crossing");
-    setText("result-count", resultCountLabel(formedRows.length, state.results.length));
-    setText(
-      "result-title",
-      t("foundBranches"),
-    );
+    const ready = !state.analysisBusy && state.committedQuery !== null;
+    for (const id of ["query-results-jump", "query-crossing-jump", "timeline-results-jump"]) {
+      byId<HTMLButtonElement>(id).disabled = !ready;
+    }
+    byId("query-crossing-jump").hidden = !query.includeCrossing;
+    byId("query-result-summary").hidden = !ready;
+    const formedLabel = resultCountLabel(formedCount, state.results.length);
+    const crossingLabel = resultCountLabel(crossingCount, state.crossingResults.length, "crossing");
+    setText("result-count", formedLabel);
+    setText("result-title", t("foundBranches"));
     const queryLabel = `${t("target")}: ${formatCalendar(query.targetYbp)} · ±${formatNumber(query.maxDeltaYbp)} ${t("queryDeltaYears")}`;
     setText("result-query", queryLabel);
     const members = document.getElementById("result-subclades-in-window");
@@ -141,34 +141,25 @@ export function createResultsController(options: ResultsControllerOptions) {
         setText(members.id, t("formedSubcladesInWindow").replace("{count}", formatNumber(formedMemberDates(state.results).size)));
       }
     }
-    setText("query-result-count", `${t("foundBranches")}: ${resultCountLabel(formedRows.length, state.results.length)}`);
+    setText("query-result-count", `${t("foundBranches")}: ${formedLabel}`);
     setText("query-result-date", queryLabel);
-    const summary = document.getElementById("query-result-summary");
-    if (summary) summary.hidden = state.analysisBusy || !state.committedQuery;
-    setText(
-      "crossing-result-count",
-      resultCountLabel(crossingRows.length, state.crossingResults.length, "crossing"),
-    );
+    setText("query-crossing-count", ready ? crossingLabel : "");
+    setText("crossing-result-count", crossingLabel);
     setText(
       "crossing-result-title",
       `${t("crossingResults")} (${t("target")}: ${formatCalendar(query.targetYbp)})`,
     );
     resultHead.innerHTML = renderTimeTableHead(state.tableSort, tableRenderContext("formed"));
-    crossingResultHead.innerHTML = renderTimeTableHead(
-      state.crossingTableSort,
-      tableRenderContext("crossing"),
-    );
+    crossingResultHead.innerHTML = renderTimeTableHead(state.crossingTableSort, tableRenderContext("crossing"));
     crossingResultsSection.hidden = !query.includeCrossing;
+    const counts = [t("csvFormedCount").replace("{count}", formatNumber(formedCount))];
+    if (query.includeCrossing) counts.push(t("csvCrossingCount").replace("{count}", formatNumber(crossingCount)));
+    setText("result-export-counts", ready ? counts.join(" · ") : t("recalculating"));
+    exportButton.disabled = !ready || formedCount + crossingCount === 0;
   }
 
   function renderResults(): void {
     resultsRoot.removeAttribute("aria-busy");
-    renderResultChrome();
-    updateRanges();
-    exportButton.disabled = state.analysisBusy
-      || !state.committedQuery
-      || (filteredRows(state.results).length === 0
-        && (!state.committedQuery?.includeCrossing || filteredRows(state.crossingResults, "crossing").length === 0));
     emptyState.hidden = true;
     resultsRoot.hidden = false;
     renderResultTable();
@@ -179,9 +170,8 @@ export function createResultsController(options: ResultsControllerOptions) {
     focusMode: SliceMode = "formed",
   ): void {
     renderMacroGroupFilters();
-    const formedRows = filteredRows(state.results);
-    const crossingRows = filteredRows(state.crossingResults, "crossing");
-    resultHead.innerHTML = renderTimeTableHead(state.tableSort, tableRenderContext("formed"));
+    const { formedRows, crossingRows } = filteredResultSets(state);
+    renderResultChrome(formedRows.length, crossingRows.length);
     measureCountryCapacity();
     resultBody.innerHTML = formedRows.length > 0
       ? renderRows(
@@ -198,10 +188,6 @@ export function createResultsController(options: ResultsControllerOptions) {
           state.resultMacroGroup ? null : state.neighborSuggestions,
         );
 
-    crossingResultHead.innerHTML = renderTimeTableHead(
-      state.crossingTableSort,
-      tableRenderContext("crossing"),
-    );
     crossingResultBody.innerHTML = crossingRows.length > 0
       ? renderRows(
           {
@@ -216,7 +202,7 @@ export function createResultsController(options: ResultsControllerOptions) {
           state.crossingMacroGroup ? "macroGroupNoRows" : "showingZeroCrossingResults",
           null,
         );
-    updateRanges();
+    updateRanges(formedRows.length, crossingRows.length);
 
     if (!focusAfterRender) return;
     const body = focusMode === "crossing" ? crossingResultBody : resultBody;
@@ -232,19 +218,17 @@ export function createResultsController(options: ResultsControllerOptions) {
     else body.closest("table")?.focus();
   }
 
-  function updateRanges(): void {
-    const formedRows = filteredRows(state.results);
-    const crossingRows = filteredRows(state.crossingResults, "crossing");
-    resultsRoot.classList.toggle("show-result-range", formedRows.length > state.tableRowLimit
+  function updateRanges(formedCount: number, crossingCount: number): void {
+    resultsRoot.classList.toggle("show-result-range", formedCount > state.tableRowLimit
       || state.tableRowLimit > TABLE_INITIAL_ROW_LIMIT || Boolean(state.resultMacroGroup));
     setText(
       "result-range",
-      rangeLabel(formedRows.length, state.results.length, state.tableRowLimit, "formed"),
+      rangeLabel(formedCount, state.results.length, state.tableRowLimit, "formed"),
     );
     setText(
       "crossing-result-range",
       rangeLabel(
-        crossingRows.length,
+        crossingCount,
         state.crossingResults.length,
         state.crossingTableRowLimit,
         "crossing",
@@ -267,10 +251,6 @@ export function createResultsController(options: ResultsControllerOptions) {
 
   function macroGroupForMode(mode: SliceMode): string | null {
     return mode === "crossing" ? state.crossingMacroGroup : state.resultMacroGroup;
-  }
-
-  function filteredRows(rows: readonly ResultRow[], mode: SliceMode = "formed"): ResultRow[] {
-    return filterRowsByMacroGroup(rows, macroGroupForMode(mode));
   }
 
   function resultCountLabel(filteredTotal: number, total: number, mode: SliceMode = "formed"): string {
@@ -313,7 +293,7 @@ export function createResultsController(options: ResultsControllerOptions) {
     exportButton.setAttribute("disabled", "");
     resultMacroGroupFilter.disabled = true;
     crossingMacroGroupFilter.disabled = true;
-    renderResultChrome();
+    renderResultChrome(0, 0);
     setText("result-range", t("recalculating"));
     resultBody.innerHTML = pendingTableBody();
     if (state.includeCrossing) {

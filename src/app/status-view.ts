@@ -14,11 +14,14 @@ export function renderLiveStatusState(
   const liveStatus = byId<HTMLElement>("live-status");
   liveStatus.textContent = context.t(analysisBusy ? "liveUpdating" : resultsReady ? "liveStatus" : "liveIdle");
   liveStatus.dataset.busy = String(analysisBusy);
-  const jump = document.getElementById("query-results-jump") as HTMLButtonElement | null;
-  if (jump) jump.disabled = analysisBusy || !resultsReady;
+  for (const jump of document.querySelectorAll<HTMLButtonElement>("[data-jump-to-result]")) {
+    jump.disabled = analysisBusy || !resultsReady;
+  }
   if (analysisBusy || !resultsReady) {
     const summary = document.getElementById("query-result-summary");
     if (summary) summary.hidden = true;
+    const crossingCount = document.getElementById("query-crossing-count");
+    if (crossingCount) crossingCount.textContent = "";
   }
 }
 

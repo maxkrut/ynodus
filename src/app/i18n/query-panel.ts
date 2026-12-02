@@ -14,6 +14,11 @@ export const queryPanelCopy = {
     includeCrossingShort: "Добавить переходы через дату",
     crossingControlHint: "Отдельная таблица связей родитель → потомок.",
     goToTimeResults: "К найденным ветвям",
+    goToCrossingResults: "К переходам",
+    skipTimelineForResults: "Пропустить шкалу и перейти к ветвям",
+    csvScope: "В CSV все строки после фильтров",
+    csvFormedCount: "Ветви — {count}",
+    csvCrossingCount: "Переходы — {count}",
     deltaDecrease: "Уменьшить допуск на 50 лет", deltaIncrease: "Увеличить допуск на 50 лет",
   },
   en: {
@@ -30,6 +35,11 @@ export const queryPanelCopy = {
     includeCrossingShort: "Add transitions spanning date",
     crossingControlHint: "Separate table of parent → child links.",
     goToTimeResults: "Go to matching branches",
+    goToCrossingResults: "Go to transitions",
+    skipTimelineForResults: "Skip timeline and go to branches",
+    csvScope: "CSV includes all rows that pass the filters",
+    csvFormedCount: "Branches — {count}",
+    csvCrossingCount: "Transitions — {count}",
     deltaDecrease: "Decrease tolerance by 50 years", deltaIncrease: "Increase tolerance by 50 years",
   },
 };

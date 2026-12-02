@@ -237,13 +237,15 @@ export function createAnalysisController({
     state.countryParticipation = null;
     state.emptyMessageKey = key;
     state.emptyErrorMessage = null;
-    emptyState.setAttribute("role", "status");
     renderTarget();
     exportButton.disabled = true;
     resultsRoot.removeAttribute("aria-busy");
     resultsRoot.hidden = true;
-    emptyState.hidden = false;
-    setEmpty(t(key));
+    if (!state.loadErrorDetail) {
+      emptyState.setAttribute("role", "status");
+      emptyState.hidden = false;
+      setEmpty(t(key));
+    }
   }
 
   return {

@@ -56,9 +56,7 @@
   .context-annotation details[open] > summary::before { content: "▾"; }
 }
 .preset-mobile-toggle { display: none; }
-.query-results-jump { display: none; }
 @media (max-width: 760px) {
-  .query-results-jump { display: inline-flex; min-height: calc(45px / var(--content-scale)); gap: 7px; margin-top: 4px; padding: 6px 0; border: 0; background: transparent; color: var(--accent-dark); font-size: 12px; }
   .preset-mobile-toggle { display: flex; justify-content: space-between; width: 100%; min-height: calc(45px / var(--content-scale)); padding: 6px 0; border: 0; background: transparent; font-size: 12px; }
   .preset-mobile-toggle::after { content: "▸"; }
   .preset-mobile-toggle[aria-expanded="true"]::after { content: "▾"; }

@@ -18,7 +18,8 @@ test("source facts, query controls and result actions keep readable axes", async
         const rects = [...document.querySelectorAll(".provenance-row")].map(row =>
           [".provenance-entity", ".provenance-version", ".provenance-date"].map(selector => row.querySelector(selector)!.getBoundingClientRect().left));
         const controlTops = ["#selection-panel-toggle", ".mockup-target-date-control", ".delta-stepper", "#min-result-samples", "#presence-mode-toggle", ".query-binary-switch"].map(selector => box(selector).top);
-        const actionBottoms = ["#result-macrogroup-filter", "#export-csv"].map(selector => box(selector).bottom);
+        const exportButton = box("#export-csv"), csvScope = box("#result-export-summary");
+        const actionDrift = Math.abs(exportButton.top + exportButton.height / 2 - csvScope.top - csvScope.height / 2);
         const query = box(".query-zone");
         const heading = box("#result-title"), badge = box('.formed-result-set [data-annotation="formed"]'), counter = box("#result-count");
         const controls = [...document.querySelectorAll<HTMLElement>(".query-zone button, .query-zone input")].filter(el => el.getBoundingClientRect().width > 0);
@@ -27,7 +28,7 @@ test("source facts, query controls and result actions keep readable axes", async
           zoom: getComputedStyle(document.documentElement).zoom,
           sourceDrift: Math.max(...[0, 1, 2].map(i => Math.max(...rects.map(r => r[i])) - Math.min(...rects.map(r => r[i])))),
           controlDrift: Math.max(...controlTops) - Math.min(...controlTops),
-          actionDrift: Math.max(...actionBottoms) - Math.min(...actionBottoms),
+          actionDrift,
           controlOverflow: controls.some(el => { const r = el.getBoundingClientRect(); return r.left < query.left || r.right > query.right; }),
           headerHeight: box(".app-header").height,
           resultsTop: box("#results").top,
@@ -80,11 +81,32 @@ test("mobile result jump reaches rows without changing the committed query", asy
   expect(firstRow.y).toBeGreaterThanOrEqual(0);
   expect(firstRow.y + firstRow.height).toBeLessThan(844);
   expect(page.url()).toBe(original);
+  await expect(page.locator("#export-csv")).toBeInViewport();
+  await page.locator("#query-crossing-jump").click();
+  await expect(page.getByRole("heading", { name: /Переходы через выбранную дату/ })).toBeFocused();
+  await expect(page.locator('#crossing-result-body tr[data-result-role="crossing"]').first()).toBeInViewport();
+  expect(page.url()).toBe(original);
   const widths = await page.locator('#crossing-result-body .crossing-endpoint .subclade-link').evaluateAll(links => links.map(link => {
     const range = document.createRange(); range.selectNodeContents(link);
     return range.getClientRects().length;
   }));
   expect(widths).toEqual([1, 1, 1, 1, 1, 1]);
+});
+
+test("the keyboard can skip the chart to a result heading", async ({ page }) => {
+  await page.route("**/data/hras-index.json", route => route.fulfill({ json: layoutFixture() }));
+  await page.goto(layoutQuery);
+  await expect(page.locator("#export-csv")).toBeEnabled();
+  await expect(page.locator("#target-year")).toHaveAccessibleName("Дата поиска");
+  await expect(page.locator('[data-provenance-entity="yfull"] > .provenance-entity')).toHaveAccessibleName(/^YFull \/ YTree/);
+  await expect(page.locator(".scale-note-caption")).toHaveAccessibleName(/^log/);
+  await page.locator("#target-slider").focus();
+  await page.keyboard.press("Tab");
+  await expect(page.locator(".scale-note-caption")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#timeline-results-jump")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Найденные ветви" })).toBeFocused();
 });
 
 test("mobile country presets disclose on demand and preserve selection through locale changes", async ({ page }) => {
