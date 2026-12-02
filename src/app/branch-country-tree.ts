@@ -12,11 +12,11 @@ type Options = {
   root: HTMLElement; t: (key: TextKey) => string;
   formatNumber: (value: number) => string; formatCalendar: (value: number) => string;
   countryName: (code: string) => string; countryFlag: (code: string) => string;
-  onCountries: (countries: string[]) => void | Promise<void>; onChange: () => void;
+  onCountries: (countries: string[]) => void | Promise<void>; onChange: () => void; onScroll: () => void;
 };
 
 /** One supported hierarchy, with shared expansion and independent country filtering. */
-export function createBranchCountryTree({ root, t, formatNumber: n, formatCalendar, countryName, countryFlag, onCountries, onChange }: Options) {
+export function createBranchCountryTree({ root, t, formatNumber: n, formatCalendar, countryName, countryFlag, onCountries, onChange, onScroll }: Options) {
   let profile: SubcladeProfile | null = null;
   let countries: string[] = [], draft = new Set<string>(), query = "";
   let offset = 0;
@@ -25,7 +25,7 @@ export function createBranchCountryTree({ root, t, formatNumber: n, formatCalend
   const searchClosed = new Set<string>(), deferred = deferredResearchRender(renderBody);
   const display = { t, formatNumber: n, formatCalendar, countryName, countryFlag };
   bindEvidenceTreeKeys(root);
-  root.addEventListener("scroll", event => { const target = event.target; if (target instanceof HTMLElement && target.matches(".tree-sheet-scroll")) { treeScrollLeft = target.scrollLeft; onChange(); } }, { capture: true, passive: true });
+  root.addEventListener("scroll", event => { const target = event.target; if (target instanceof HTMLElement && target.matches(".tree-sheet-scroll")) { treeScrollLeft = target.scrollLeft; onScroll(); } }, { capture: true, passive: true });
   window.addEventListener("click", event => { const drawer = root.querySelector<HTMLDetailsElement>(".branch-country-filter-drawer[open]"); if (drawer && !drawer.contains(event.target as Node)) drawer.open = false; });
   root.addEventListener("keydown", event => { if (event.key !== "Escape") return; const drawer = root.querySelector<HTMLDetailsElement>(".branch-country-filter-drawer[open]"); if (drawer) { drawer.open = false; drawer.querySelector<HTMLElement>("summary")?.focus(); } });
   root.addEventListener("input", event => {

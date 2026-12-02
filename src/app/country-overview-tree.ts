@@ -11,7 +11,7 @@ export type CountryTreeState = { country: string; query: string; limits: Array<[
   browse?: boolean;
   searchClosed?: string[]; countrySearch?: string;
   closed?: string[]; countries?: string[]; offset?: number; selected?: string; inspectorOpen?: boolean; countriesOpen?: boolean; treeScrollLeft?: number };
-type Options = ProfileMatrixOptions & { root: HTMLElement; onChange: () => void; inspector: (node: EvidenceTreeNode,isRoot:boolean) => string };
+type Options = ProfileMatrixOptions & { root: HTMLElement; onChange: () => void; onScroll: () => void; inspector: (node: EvidenceTreeNode,isRoot:boolean) => string };
 export function createCountryOverviewTree(o: Options) {
   let overview: CountryOverview | null=null, state: CountryTreeState | undefined;
   const nodes=new Map<string,EvidenceTreeNode>();
@@ -64,7 +64,7 @@ export function createCountryOverviewTree(o: Options) {
     if(details.matches("[data-country-node-details]")&&state.inspectorOpen!==details.open){state.inspectorOpen=details.open;o.onChange();}
     if(details.matches("[data-profile-countries]")&&state.countriesOpen!==details.open){state.countriesOpen=details.open;o.onChange();}
   },true);
-  o.root.addEventListener("scroll",event=>{if(state&&event.target instanceof HTMLElement&&event.target.matches(".tree-sheet-scroll")){state.treeScrollLeft=event.target.scrollLeft;o.onChange();}},{capture:true,passive:true});
+  o.root.addEventListener("scroll",event=>{if(state&&event.target instanceof HTMLElement&&event.target.matches(".tree-sheet-scroll")){state.treeScrollLeft=event.target.scrollLeft;o.onScroll();}},{capture:true,passive:true});
   o.root.addEventListener("click",event=>{
     if(state&&overview&&(event.target as HTMLElement).closest("[data-research-expand]")){
       state.browse=true;state.opened=undefined;state.closed=[];state.searchClosed=[];state.offset=0;renderBody();o.onChange();return;

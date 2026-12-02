@@ -68,8 +68,9 @@ export function createResearchController(options: ResearchControllerOptions): Re
     resultDetail: () => resultDetailActive(state) ? state.resultDetail : null,
     queryFormedRow: (id) => state.analysisBusy ? undefined : state.results.find((row) => row.node.id === id),
   }, (kind) => revealLimits[kind]);
+  const persistence = { onChange: () => navigation.remember(), onScroll: () => navigation.rememberScroll() };
   const profileExplorer = createProfileExplorer({ ...options, terminal: () => resultDetailActive(state), ancientBreakdown: () => false, root: elements.profileContent,
-    inspector: markup.profileInspector, onChange: () => navigation.remember() });
+    ...persistence, inspector: markup.profileInspector });
   const profileLookup = createProfileLookup({
     root: elements.profileWorkspace, workerClient: options.workerClient, t: options.t,
     ready: () => !!state.index, active: () => state.researchView === "profile" && !resultDetailActive(state),
@@ -77,13 +78,12 @@ export function createResearchController(options: ResearchControllerOptions): Re
     profileId: () => state.profile?.node.id, loadProfile,
   });
   const countryTree = createCountryOverviewTree({
-    ...options, root: elements.countryOverviewContent, inspector: (node, isRoot) => markup.profileInspector(node, isRoot, true), onChange: () => navigation.remember(),
+    ...options, ...persistence, root: elements.countryOverviewContent, inspector: (node, isRoot) => markup.profileInspector(node, isRoot, true),
   });
   const countryPicker = createCountryComparisonPicker({ ...options, root: elements.countryOverviewContent,
     index: () => state.index, onApply: countries => { const country=state.countryOverview?.country; if(country) {
       navigation.revise({view:"country-overview",country,countries}); void loadCountryOverview(country,"none",countries); } } });
-  const branchTree = createBranchCountryTree({ ...options, root: elements.countryEvidenceContent,
-    onChange: () => navigation.remember(),
+  const branchTree = createBranchCountryTree({ ...options, ...persistence, root: elements.countryEvidenceContent,
     onCountries: countries => { countries = [...new Set(countries)].sort();
       const route = routeForCurrentState();
       if (route.view !== "country") return;

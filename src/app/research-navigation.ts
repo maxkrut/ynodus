@@ -228,5 +228,9 @@ export function createResearchNavigation(options: Options) {
       queueMicrotask(() => { if (token === generation) restoreNavigationPosition(route, snapshot); });
     }
   }
-  return { navigate, revise, reconcile, workspace, back, render, flush, remember: scheduleSave, keepPosition: () => { pending = false; } };
+  return {
+    navigate, revise, reconcile, workspace, back, render, flush,
+    remember: save, rememberScroll: scheduleSave,
+    keepPosition: () => { pending = false; },
+  };
 }

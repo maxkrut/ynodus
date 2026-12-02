@@ -18,6 +18,7 @@ type Options = ProfileMatrixOptions & {
   root: HTMLElement;
   inspector: (node: EvidenceTreeNode, isRoot: boolean) => string;
   onChange: () => void;
+  onScroll: () => void;
 };
 
 /** Selection is local presentation state; it never changes the time query or profile route. */
@@ -131,13 +132,13 @@ export function createProfileExplorer(o: Options) {
   });
   o.root.addEventListener("scroll", event => {
     const list = event.target;
-    if (state && list instanceof HTMLElement && list.matches(".tree-sheet-scroll")) { state.treeScrollLeft = list.scrollLeft; o.onChange(); return; }
+    if (state && list instanceof HTMLElement && list.matches(".tree-sheet-scroll")) { state.treeScrollLeft = list.scrollLeft; o.onScroll(); return; }
     if (!state || !(list instanceof HTMLElement) || !list.matches('[data-evidence-list="profile-countries"]')
       || element("[data-profile-tree-view]")?.hidden) return;
     const position = Math.round(list.scrollTop);
     if (state.countryScroll !== position) {
       state.countryScroll = position;
-      o.onChange();
+      o.onScroll();
     }
   }, { capture: true, passive: true });
   o.root.addEventListener("click", event => {
