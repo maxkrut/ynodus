@@ -14,4 +14,6 @@ Record the build, fixture or snapshot, starting URL, locale, viewport and input 
 
 When checking empty, loading or race states use controlled routes or a synthetic worker fixture. Save export evidence as row identities and aggregate totals. Keep Playwright trace or a short command log when a screenshot cannot establish the behavior.
 
+For complete journeys, follow [Interactions, task flows and state](interaction-and-state-review.md) at the entry, completion, return and interruption points. Start deep-link and reload checks in independent browser contexts when history or saved preferences would change the expected destination.
+
 Methods adapted from [Product UX Audit](https://github.com/Bergschloss/product-ux-audit/blob/main/SKILL.md) and [Browser UAT Analyst](https://github.com/microsoft/cat-agent-skills/blob/main/submissions/browser-uat-analyst/SKILL.md).
