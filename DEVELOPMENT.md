@@ -128,6 +128,10 @@ summaries, downloads and reloads. It owns a loopback listener on port 4181, veri
 HTTP readiness and closes the browser and listener in `finally`. Synthetic UI
 captures are written to ignored `output/pages/`.
 
+The [yNodus UI audit skill](.agents/skills/ynodus-ui-visual-audit/SKILL.md) contains
+browser walkthroughs, timeline and CSV checks, accessibility and performance
+checks, and a method for comparing review findings.
+
 The shipped data snapshot is deployed as built. The separate data-update workflow
 opens a reviewed PR; it does not fetch upstream data during visitors' sessions or
 automatically merge new data. To publish a previous version, revert the change on

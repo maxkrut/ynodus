@@ -1,0 +1,4 @@
+interface:
+  display_name: "yNodus UI Audit"
+  short_description: "Audit yNodus UI, timeline, results and CSV"
+  default_prompt: "Use $ynodus-ui-visual-audit to review the timeline, results and CSV on desktop and mobile, then check the research workspaces."
